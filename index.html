@@ -15,7 +15,8 @@
 @media(hover:none) and (pointer:coarse){
 #hud{padding:6px 8px}.unit{width:min(29vw,250px);padding:5px 7px;border-top-width:1px;box-shadow:0 4px 12px #23163322;font-size:10px}.unit strong{font-size:13px}.right{font-size:10px}.meter{height:5px;margin-top:4px}.mana{height:3px;margin-top:3px}.status{font-size:9px;margin-top:3px;white-space:nowrap}.states{gap:3px;margin-top:3px;font-size:9px;line-height:1.25}.states div{padding:2px 4px;border-left-width:1px}.states b{font-size:8px;letter-spacing:1px}.states span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.unit .states span:nth-child(n+4){display:none}#enemyCast{top:84px;width:min(29vw,250px);font-size:10px;line-height:20px}.mobileActions{grid-template-columns:repeat(2,52px);gap:5px}.mobileActions button{width:52px;height:43px;font-size:11px}.mobileActions button small{font-size:8px}.mobileHint{font-size:9px;bottom:3px}#stick{width:110px!important;height:110px!important}.stickDot{width:42px;height:42px;margin:-21px}
 }
-</style><body><!-- The MIT License
+}
+#animTest{position:absolute;z-index:7;left:14px;top:164px;width:min(310px,calc(100vw - 28px));padding:0;border:1px solid #c7b27c80;border-left:3px solid #efbd78;border-radius:3px;background:#0d1727f2;box-shadow:0 10px 30px #0008;pointer-events:auto;text-align:left;white-space:normal;font-size:12px;color:#e8e0d0}#animTest summary{list-style:none;cursor:pointer;padding:8px 11px;font-weight:700;color:#f3d49d;letter-spacing:.04em}#animTest summary::-webkit-details-marker{display:none}#animTest summary::before{content:"▸";display:inline-block;width:14px;color:#ffcf7a}#animTest[open] summary::before{content:"▾"}#animTest .animBody{display:grid;gap:6px;padding:0 10px 10px}#animTest select{width:100%;min-width:0;background:#0a1320;color:#fff2d4;border:1px solid #7ca8be99;padding:6px 7px;font:inherit;pointer-events:auto}#animTest .animRow{display:flex;align-items:center;gap:6px}#animTest .animRow label{display:flex;align-items:center;gap:4px;margin-right:auto;color:#c5d5dd;cursor:pointer}#animTest button{padding:5px 10px;border:1px solid #e7bd7799;background:#1b2d40ee;color:#ffe4b1;font:inherit}#animTest #animStop{background:#251a1aee;border-color:#a87b7b88;color:#ffd0c0}#animState{font-size:11px;line-height:1.45;color:#b9ced8;white-space:normal}@media(hover:none) and (pointer:coarse){#animTest{left:8px;top:96px;width:min(254px,calc(100vw - 16px));font-size:11px}#animTest summary{padding:6px 9px}#animTest .animBody{padding:0 8px 8px;gap:5px}#animTest button{padding:5px 8px}}</style><body><!-- The MIT License
 
 Copyright © 2010-2023 three.js authors
 
@@ -36,8 +37,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
- --><canvas id="view"></canvas><section id="loading" role="status" aria-live="polite" aria-label="正在加载落日之环" aria-busy="true"><div class="loadingMark" aria-hidden="true"><i></i><i></i><b></b></div><div class="loadingBrand">DAYBREAK <em>/</em> ASHEN COURT</div><div class="loadingName">落日之环</div><div class="loadingStatus" id="loadingStatus">正在展开灰烬庭院</div><div class="loadingTrack" aria-hidden="true"><i></i></div></section><section id="lobby"><small>DAYBREAK　 /　 ASHEN COURT</small><h1>落日之环</h1><p>灰烬庭院 · 单人决斗<br>选择角色查看职业详情与技能，再前往天赋页。</p><div id="classChoices" role="group" aria-label="选择职业"><button class="option" style="--h:#82e7fa" id="mage"><b>法师</b><span>冰火双修　·　远程控制<br><i>100 生命　100 法力　30 码</i></span><em>→</em></button><button class="option" style="--h:#ffad73" id="warrior"><b>战士</b><span>重剑突袭　·　近身压制<br><i>150 生命　近战 8 码　突进 8–25 码</i></span><em>→</em></button><button class="option" style="--h:#c79bff" id="assassin"><b>刺客</b><span>夜帷双刃　·　潜行连击<br><i>100 生命　100 能量　近战 8 码</i></span><em>→</em></button><button class="option" style="--h:#efbd78" id="mocap"><b>动作版</b><span>43 段新动作　·　独立角色<br><i>150 生命　重剑 / 剑盾　9 技能</i></span><em>→</em></button></div><div id="classInfo" aria-hidden="true"><div class="classInfoHead"><b id="classInfoName"></b><span id="classInfoRole"></span></div><div id="classInfoBody"><div class="classBlock"><h3>职业特性</h3><ul id="classTraits"></ul></div><div class="classBlock"><h3>技能组<em>悬停 / 点按图标查看详情</em></h3><div id="classSkills"></div><div id="classSkillDetail"><b>技能详情</b><span>将鼠标移到技能图标上查看详情。</span></div></div><div class="classBlock"><h3>基础天赋</h3><div id="classBaseline"></div></div></div><button id="confirmChar" type="button" hidden disabled>选择角色 <span>→</span></button></div><footer>WASD 移动　 /　 右键拖动转视角　 /　 法师 Q 火球 · E 炎爆 · T 冰盾 · F 变羊 · R 冰枪　 /　 刺客 1–9 技能</footer></section>
-<section id="tree" hidden><div><small>DAYBREAK　 /　 TALENTS</small><h2><span id="points"></span><span id="spec"></span></h2><div id="branches"></div><div id="nodes"></div><fieldset id="difficulty"><legend>对手难度</legend><label><input type="radio" name="level" id="normal" checked>普通 <span>规则 AI</span></label><label><input type="radio" name="level" id="hard">困难 <span>实时战术推演 AI</span></label></fieldset><p id="guide"></p><nav><button id="choose">重新选人</button><button id="reset">重置</button><button id="enter" hidden>进入战斗　→</button></nav></div></section><section id="hud" hidden><div class="unit" id="hero"></div><div class="unit" id="enemy"></div><div id="enemyCast" hidden></div><div id="auraTip" hidden role="tooltip"></div><div id="hint"></div><div id="feed"></div><div id="bar"></div><div id="mobileControls" class="mobileOnly"><div id="stick"><i class="stickDot"></i></div><div id="wheel"><div id="mobileActions" class="mobileActions"></div></div><div id="lookHint" aria-hidden="true"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M15 12H4m0 0 4-4m-4 4 4 4M25 12h11m0 0-4-4m4 4-4 4"/></svg><span>右侧空白拖动视角</span></div><div class="mobileHint">左侧摇杆移动　右侧轮盘施法　右侧空白处滑动转视角</div></div><div id="help">WASD 移动　·　右键拖动转视角　·　右键锁定 / 转向　·　Esc 暂停　·　M 声音　·　法师 Q 火球 / E 炎爆　·　战士 F 姿态　·　刺客 1–9 技能</div><div id="cast" hidden></div><div id="tip" hidden></div><div id="damage"></div></section>
+ --><canvas id="view"></canvas><section id="loading" role="status" aria-live="polite" aria-label="正在加载落日之环" aria-busy="true"><div class="loadingMark" aria-hidden="true"><i></i><i></i><b></b></div><div class="loadingBrand">DAYBREAK <em>/</em> ASHEN COURT</div><div class="loadingName">落日之环</div><div class="loadingStatus" id="loadingStatus">正在展开灰烬庭院</div><div class="loadingTrack" aria-hidden="true"><i></i></div></section><section id="lobby"><small>DAYBREAK　 /　 ASHEN COURT</small><h1>落日之环</h1><p>灰烬庭院 · 单人决斗<br>选择角色查看职业详情与技能，再前往天赋页。</p><div id="classChoices" role="group" aria-label="选择职业"><button class="option" style="--h:#82e7fa" id="mage"><b>法师</b><span>冰火双修　·　远程控制<br><i>100 生命　100 法力　30 码</i></span><em>→</em></button><button class="option" style="--h:#ffad73" id="warrior"><b>战士</b><span>重剑突袭　·　近身压制<br><i>150 生命　近战 8 码　突进 8–25 码</i></span><em>→</em></button><button class="option" style="--h:#c79bff" id="assassin"><b>刺客</b><span>夜帷双刃　·　潜行连击<br><i>100 生命　100 能量　近战 8 码</i></span><em>→</em></button><button class="option" style="--h:#efbd78" id="mocap"><b>动作版</b><span>43 段新动作　·　测试角色<br><i>150 生命　重剑 / 剑盾　9 技能</i></span><em>→</em></button></div><div id="classInfo" aria-hidden="true"><div class="classInfoHead"><b id="classInfoName"></b><span id="classInfoRole"></span></div><div id="classInfoBody"><div class="classBlock"><h3>职业特性</h3><ul id="classTraits"></ul></div><div class="classBlock"><h3>技能组<em>悬停 / 点按图标查看详情</em></h3><div id="classSkills"></div><div id="classSkillDetail"><b>技能详情</b><span>将鼠标移到技能图标上查看详情。</span></div></div><div class="classBlock"><h3>基础天赋</h3><div id="classBaseline"></div></div></div><button id="confirmChar" type="button" hidden disabled>选择角色 <span>→</span></button></div><footer>WASD 移动　 /　 右键拖动转视角　 /　 法师 Q 火球 · E 炎爆 · T 冰盾 · F 变羊 · R 冰枪　 /　 刺客 1–9 技能</footer></section>
+<section id="tree" hidden><div><small>DAYBREAK　 /　 TALENTS</small><h2><span id="points"></span><span id="spec"></span></h2><div id="branches"></div><div id="nodes"></div><fieldset id="difficulty"><legend>对手难度</legend><label><input type="radio" name="level" id="normal" checked>普通 <span>规则 AI</span></label><label><input type="radio" name="level" id="hard">困难 <span>实时战术推演 AI</span></label></fieldset><p id="guide"></p><nav><button id="choose">重新选人</button><button id="reset">重置</button><button id="enter" hidden>进入战斗　→</button></nav></div></section><section id="hud" hidden><div class="unit" id="hero"></div><div class="unit" id="enemy"></div><div id="enemyCast" hidden></div><div id="auraTip" hidden role="tooltip"></div><div id="hint"></div><div id="feed"></div><div id="bar"></div><div id="mobileControls" class="mobileOnly"><div id="stick"><i class="stickDot"></i></div><div id="wheel"><div id="mobileActions" class="mobileActions"></div></div><div id="lookHint" aria-hidden="true"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M15 12H4m0 0 4-4m-4 4 4 4M25 12h11m0 0-4-4m4 4-4 4"/></svg><span>右侧空白拖动视角</span></div><div class="mobileHint">左侧摇杆移动　右侧轮盘施法　右侧空白处滑动转视角</div></div><div id="help">WASD 移动　·　右键拖动转视角　·　右键锁定 / 转向　·　Esc 暂停　·　M 声音　·　法师 Q 火球 / E 炎爆　·　战士 F 姿态　·　刺客 1–9 技能</div><div id="cast" hidden></div><div id="tip" hidden></div><div id="damage"></div><details id="animTest" hidden><summary>动作测试 <span id="animCount"></span></summary><div class="animBody"><select id="animClip" aria-label="选择要播放的动作"></select><div class="animRow"><label><input type="checkbox" id="animLoop"> 循环播放</label><button id="animPlay" type="button">播放</button><button id="animStop" type="button">停止</button></div><div id="animState">选择动作后点击播放</div></div></details></section>
 <section id="modal" hidden><article><div id="summary"><small>DAYBREAK　 /　 1 V 1</small><h2 id="result"></h2><p id="detail"></p><button id="statsBtn" hidden aria-expanded="false" aria-controls="report">查看伤害与治疗</button><button id="again"></button><button id="back">重新选人</button></div><div id="report" hidden role="region" aria-label="伤害与治疗统计"><small>DAYBREAK　 /　 COMBAT</small><h3>伤害与治疗统计</h3><p id="reportMeta"></p><div id="reportGrid"></div><p class="reportNote">造成伤害与治疗均按实际数值计算；护盾吸收单独统计，不计入造成伤害；破釜沉舟的临时生命不计入治疗。</p><div class="reportNav"><small>敌我双方 · 技能与治疗明细</small><button id="reportBack">返回结算</button></div></div></article></section>
 
 <style>
@@ -12568,6 +12569,22 @@ const BLACKVOW_LOCO = [
   "DefensiveWalk",
   "DefensiveRun",
 ];
+const BLACKVOW_SHIELD_CLIPS = new Set([
+  "DefensiveStance",
+  "BattleStance",
+  "ShieldSlam",
+  "ShieldReflect",
+  "DefensiveCharge",
+  "DefensiveSlash",
+  "DefensiveHamstring",
+  "DefensiveLastStand",
+  "DefensiveIdle",
+  "DefensiveWalk",
+  "DefensiveRun",
+  "Mocap_ShieldDash",
+  "Mocap_ShieldBash",
+  "Mocap_Block",
+]);
 const WARRIOR_MOCAP_LOCO = [
   "Mocap_Idle",
   "Mocap_Walk",
@@ -12726,6 +12743,43 @@ function endBlackVowSkill(ms, fade = 0.13) {
   ms.active = false;
 }
 
+// 测试角色：直接播放 GLB 中的任意片段（43 段 Mocap 与 22 段原版均可），不触发技能判定。
+function startBlackVowTest(ms, clip, loop) {
+  const bv = ms.blackvow,
+    action = ms.actions.get(clip);
+  if (!bv || !action) return false;
+  if (bv.skill) endBlackVowSkill(ms, 0.08);
+  for (const name of bv.locoClips || BLACKVOW_LOCO)
+    ms.actions.get(name)?.fadeOut(0.08);
+  bv.locoActive = false;
+  bv.locoFade = 0;
+  action.stopFading();
+  action.reset();
+  action.enabled = true;
+  action.setLoop(loop ? T.LoopRepeat : T.LoopOnce, loop ? Infinity : 1);
+  action.clampWhenFinished = !loop;
+  action.timeScale = 1;
+  action.setEffectiveWeight(1);
+  action.fadeIn(0.08);
+  action.play();
+  bv.test = { clip, loop: !!loop, action };
+  ms.current = action;
+  ms.name = clip;
+  ms.active = true;
+  return true;
+}
+function endBlackVowTest(ms, fade = 0.1) {
+  const bv = ms.blackvow;
+  if (!bv?.test) return;
+  bv.test.action.fadeOut(fade);
+  bv.test = null;
+  ms.current = null;
+  ms.name = "";
+  ms.active = false;
+  bv.locoActive = false;
+  bv.locoFade = 0;
+}
+
 // BlackVow 与 WinterVesper 共用同一套 Idle / Walk / Run 步态混合（两条原生动作的
 // 走跑周期同为 1.067 s / 0.667 s）。holder 是各自的动画状态（ms.blackvow / ms.winter）。
 function syncNativeLocomotion(ms, bv, a, dt, names = ["Idle", "Walk", "Run"]) {
@@ -12827,7 +12881,10 @@ function syncBlackVow(ms, a, t, dead, dt, champion) {
   if (!bv) return;
   // 剑盾装备显隐由规则层的姿态决定：进防立即换剑盾；退回战斗时 BattleStance
   // 动作期间仍显示剑盾，动作结束（a.act 清空）才交还大剑，与模块规则一致。
-  const protectedGear = a.stance === "defensive" || a.act?.id === "wBat";
+  const protectedGear =
+    a.stance === "defensive" ||
+    a.act?.id === "wBat" ||
+    BLACKVOW_SHIELD_CLIPS.has(a.animTest?.clip);
   if (bv.gears) {
     for (const [name, visible] of [
       ["greatsword", !protectedGear],
@@ -12843,6 +12900,11 @@ function syncBlackVow(ms, a, t, dead, dt, champion) {
   bv.lastReflectCount = reflectCount;
   if (dead) {
     const fall = ms.actions.get(bv.variant === "mocap" ? "Mocap_Idle" : "Idle");
+    if (bv.test) {
+      bv.test.action.fadeOut(0.08);
+      bv.test = null;
+    }
+    if (a.animTest) a.animTest = null;
     if (!bv.dead) {
       bv.dead = true;
       bv.deadAt = 0;
@@ -12889,6 +12951,44 @@ function syncBlackVow(ms, a, t, dead, dt, champion) {
     champion.rotation.x = 0;
     champion.position.y = -1.01;
     champion.position.z = 0;
+  }
+  // 动作测试：战斗动作优先；没有战斗动作时播放测试面板选中的 GLB 片段。
+  let test = !dead && bv.variant === "mocap" ? a.animTest : null;
+  if (test && (a.act || a.bladestorm > 0)) {
+    test = null;
+    a.animTest = null;
+  }
+  if (
+    bv.test &&
+    (!test ||
+      bv.test.clip !== test.clip ||
+      bv.test.loop !== !!test.loop ||
+      bv.test.rev !== test.rev)
+  )
+    endBlackVowTest(ms);
+  if (test) {
+    if (!bv.test) {
+      if (startBlackVowTest(ms, test.clip, !!test.loop)) bv.test.rev = test.rev;
+      else a.animTest = null;
+    }
+    if (bv.test) {
+      bv.flinch = 0;
+      champion.rotation.x = 0;
+      champion.position.y = -1.01;
+      champion.position.z = 0;
+      ms.current = bv.test.action;
+      ms.name = bv.test.clip;
+      ms.active = true;
+      ms.mixer.update(dt);
+      if (
+        !bv.test.loop &&
+        bv.test.action.time >= bv.test.action.getClip().duration - 1e-4
+      ) {
+        endBlackVowTest(ms);
+        a.animTest = null;
+      }
+      return;
+    }
   }
   // 游戏动作开始 → 对应 BlackVow 原生动作。w7 的表演由后面的风暴状态触发。
   if (a.act && a.act !== bv.actRef) {
@@ -13722,6 +13822,7 @@ function avatar(key) {
             )
           : null,
         skill: null,
+        test: null,
         locoActive: false,
         locoFade: 0,
         locoPhase: 0,
@@ -13975,6 +14076,10 @@ function avatar(key) {
       const bv = modelState?.blackvow;
       if (bv) {
         bv.fx?.clear();
+        if (bv.test) {
+          bv.test.action.stop();
+          bv.test = null;
+        }
         if (bv.skill) {
           bv.skill.action.stop();
           bv.skill = null;
@@ -13996,6 +14101,8 @@ function avatar(key) {
   actor.resetRound = () => {
     const bv = modelState?.blackvow;
     if (bv) {
+      if (bv.test) bv.test.action.stop();
+      bv.test = null;
       if (bv.skill) bv.skill.action.stop();
       for (const name of bv.locoClips || BLACKVOW_LOCO)
         modelState.actions.get(name)?.stop();
@@ -16453,11 +16560,12 @@ const CLASS_INFO = {
 // 独立动作版：只作为第四个可选角色，战斗规则、技能与天赋完全沿用黑誓战士。
 CLASS_INFO.b = {
   title: "黑誓 · 动作备份",
-  role: "43 段 Mocap · 独立角色",
+  role: "测试角色 · 木桩战场",
   traits: [
-    "独立角色 · 不替换现行黑誓战士",
+    "测试角色 · 不替换现行黑誓战士",
     "规则沿用黑誓战士 · 150 生命与怒气",
-    "新待机与步态 · 新挥砍、冲锋、跳劈、盾击",
+    "65 段动作均可从测试面板播放",
+    "进入战斗后敌人为不还手的训练木桩",
   ],
   skillGroups: CLASS_INFO.w.skillGroups,
   baseline: [
@@ -16469,6 +16577,78 @@ CLASS_INFO.b = {
 book.b = book.w;
 icons.b = icons.w;
 talentData.b = talentData.w;
+// 动作测试面板：43 段新动作按原包分类排列；其余原版动作由当前 GLB 自动补入。
+const MOCAP_TEST_GROUPS = [
+  [
+    "挥砍",
+    [
+      "Mocap_Attack",
+      "Mocap_Slash_A",
+      "Mocap_Slash_B",
+      "Mocap_Combo",
+      "Mocap_Hook",
+      "Mocap_LightCombo",
+      "Mocap_Slash",
+      "Mocap_ComboLoop",
+      "Mocap_Thrust",
+    ],
+  ],
+  [
+    "重击",
+    [
+      "Mocap_Overhead",
+      "Mocap_HeavyCombo",
+      "Mocap_Heavy_A",
+      "Mocap_Heavy_B",
+      "Mocap_Heavy_D",
+      "Mocap_Smash",
+    ],
+  ],
+  [
+    "跳劈",
+    [
+      "Mocap_Aerial_A",
+      "Mocap_Aerial_B",
+      "Mocap_GroundPound",
+      "Mocap_JumpChop",
+    ],
+  ],
+  ["旋风斩", ["Mocap_AirCombo", "Mocap_Whirl"]],
+  ["冲锋", ["Mocap_DashSlash", "Mocap_ShieldDash"]],
+  ["防御", ["Mocap_ShieldBash", "Mocap_Block", "Mocap_Guard"]],
+  [
+    "移动",
+    [
+      "Mocap_Idle",
+      "Mocap_SwordIdle",
+      "Mocap_Walk",
+      "Mocap_Jog",
+      "Mocap_Sprint",
+      "Mocap_Roll",
+    ],
+  ],
+  [
+    "跳跃",
+    [
+      "Mocap_JumpStart",
+      "Mocap_JumpAir",
+      "Mocap_JumpLand",
+      "Mocap_AirIdle",
+      "Mocap_Jump",
+    ],
+  ],
+  [
+    "受击",
+    [
+      "Mocap_Death",
+      "Mocap_HitChest",
+      "Mocap_HitHead",
+      "Mocap_HitBack",
+      "Mocap_Hit",
+      "Mocap_Knockdown",
+    ],
+  ],
+];
 function skillColor(c, i) {
   if (c === "b") c = "w";
   if (c === "a")
@@ -16631,6 +16811,65 @@ const classAccent = (c) =>
   c === "m" ? "#9aeaff" : c === "a" ? "#c7a8ff" : c === "b" ? "#efbd78" : "#ffae78";
 const lobbyFighter = (c) =>
   c === "m" ? g.p : c === "w" ? g.e : c === "b" ? g.fourth : g.third;
+function populateAnimTest() {
+  const select = $("animClip");
+  if (!select) return;
+  const clips = window.ChampionModels?.models?.warriorMocap?.clips || [],
+    names = clips.map((clip) => clip.name),
+    known = new Set();
+  select.replaceChildren();
+  const addGroup = (label, list) => {
+    const group = document.createElement("optgroup");
+    group.label = label;
+    for (const name of list) {
+      if (!names.includes(name) || known.has(name)) continue;
+      const option = document.createElement("option");
+      option.value = option.textContent = name;
+      group.append(option);
+      known.add(name);
+    }
+    if (group.children.length) select.append(group);
+  };
+  for (const [label, list] of MOCAP_TEST_GROUPS)
+    addGroup(`新动作 · ${label}`, list);
+  addGroup(
+    "原版保留动作",
+    names.filter((name) => !known.has(name)),
+  );
+  if (names.includes("Mocap_Attack")) select.value = "Mocap_Attack";
+  else if (select.options.length) select.selectedIndex = 0;
+  $("animCount").textContent = `· ${select.options.length} 段`;
+  $("animState").textContent = select.options.length
+    ? "选择动作后点击播放"
+    : "动作版模型不可用";
+}
+function playAnimTest() {
+  if (mode !== "play" || g?.heroRole !== "b") return;
+  const clip = $("animClip")?.value;
+  if (!clip) return;
+  if (g.p.act || g.p.bladestorm > 0) {
+    flash("等待当前技能动作结束后再播放");
+    return;
+  }
+  g.p.animTest = {
+    clip,
+    loop: !!$("animLoop")?.checked,
+    rev: (g.p.animTest?.rev || 0) + 1,
+  };
+}
+function stopAnimTest() {
+  if (g?.p && g.p.animTest) g.p.animTest = null;
+}
+$("animPlay").onclick = () => playAnimTest();
+$("animStop").onclick = () => stopAnimTest();
+$("animClip").onchange = () => {
+  if (g?.p?.animTest && mode === "play") playAnimTest();
+  $("animClip").blur();
+};
+$("animLoop").onchange = () => {
+  if (g?.p?.animTest && mode === "play") playAnimTest();
+  $("animLoop").blur();
+};
 // 大厅：两名英雄并肩站在中央、面向玩家；不看远景。点击职业后角色向镜头走，
 // 镜头快速推到人物半屏近景，左侧展开职业档案；只有点击“选择角色”才进入天赋页。
 const LOBBY_VIEW = {
@@ -16895,6 +17134,8 @@ function lobby() {
   lobbyFocus = { x: LOBBY_VIEW.x, z: LOBBY_VIEW.z };
   $("lobby").hidden = false;
   $("hud").hidden = true;
+  $("animTest").hidden = true;
+  $("animTest").open = false;
   g = new Match("m");
   // 大厅四人并立：法师、战士、刺客、动作版战士；g.fourth 独立展示新动作模型。
   g.third = fighter("a", 0);
@@ -17001,7 +17242,8 @@ function start(c, build = defaultBuild, foeClass = null) {
   clear();
   enable();
   const role = c,
-    combatClass = rulesClass(c);
+    combatClass = rulesClass(c),
+    training = role === "b";
   let foeRole = foeClass;
   if (
     foeRole !== "m" &&
@@ -17010,9 +17252,12 @@ function start(c, build = defaultBuild, foeClass = null) {
     foeRole !== "b"
   )
     foeRole = combatClass === "m" ? "w" : "m";
+  // 测试角色固定面对被动训练木桩，不让随机对手干扰动作测试。
+  if (training) foeRole = "w";
   g = new Match(combatClass, signal, Math.random, rulesClass(foeRole));
   g.heroRole = role;
   g.foeRole = foeRole;
+  g.training = training ? { x: 0, z: -2, yaw: 0 } : null;
   g.heroSkin = classSkin(c);
   g.foeSkin = classSkin(foeRole);
   g.p.skin = g.heroSkin;
@@ -17021,22 +17266,40 @@ function start(c, build = defaultBuild, foeClass = null) {
   c = combatClass;
   // 开局站位固定在 20 码，双方从场地两端起手。
   g.p.z = 10;
-  g.e.z = -10;
+  g.e.z = training ? g.training.z : -10;
   prepareArenaActors(g);
   // 敌人每场随机选择一条天赋列并点满，再用剩余 2 点随机补其他列。
   g.e.talents = randomEnemyTalents(g.e.c);
+  if (training) {
+    g.ai = false;
+    g.e.dummy = true;
+    g.e.talents = Array(9).fill(0);
+    g.e.max = g.e.hp = 1000000;
+    g.e.act = null;
+    g.e.gcd = 0;
+    g.e.auto = false;
+    g.e.x = g.training.x;
+    g.e.z = g.training.z;
+    g.e.yaw = g.training.yaw;
+  }
   // 进入战斗即自动锁定敌人，无需再手动锁定；战士同时开启普通攻击。
   g.lock = true;
   if (combatClass === "w") g.p.auto = true;
-  g.startDelay = 3;
-  g.startDelayEnabled = true;
+  if (training) g.p.auto = false;
+  g.startDelay = training ? 0 : 3;
+  g.startDelayEnabled = !training;
   // 旧调用/默认构筑可能只有 5 或 8 槽，补齐到职业槽数（法师 12 槽 / 战士 9 槽）。
   g.p.talents = Array.from(
     { length: classTalentSlots(c) },
     (_, i) => build[i] || 0,
   );
   // 刺客暂未接入困难推演器；任一一方是刺客时回退到普通 AI，规则与技能保持完整。
-  if ($("hard").checked && combatClass !== "a" && g.e.c !== "a") {
+  if (
+    $("hard").checked &&
+    !training &&
+    combatClass !== "a" &&
+    g.e.c !== "a"
+  ) {
     planner = createPlanner(g);
     g.bot = function (dt) {
       const choice = this.plan;
@@ -17055,11 +17318,17 @@ function start(c, build = defaultBuild, foeClass = null) {
   resetMobaCameraFollow();
   mode = "play";
   stats = createStats();
-  notice = "准备战斗";
-  until = elapsed + 3;
+  notice = training ? "动作测试 · 敌人是训练木桩" : "准备战斗";
+  until = elapsed + (training ? 5 : 3);
   angle = 0;
   $("lobby").hidden = true;
   $("hud").hidden = false;
+  $("animTest").hidden = !training;
+  $("animTest").open = training && !mobileMode;
+  if (training) {
+    populateAnimTest();
+    $("animLoop").checked = false;
+  }
   $("bar").replaceChildren();
   $("mobileActions").replaceChildren();
   hideAura();
@@ -17187,6 +17456,22 @@ function start(c, build = defaultBuild, foeClass = null) {
   });
   updateHUD();
 }
+function holdTrainingDummy() {
+  if (!g?.training || mode !== "play") return;
+  const d = g.e;
+  g.ai = false;
+  d.dummy = true;
+  d.auto = false;
+  d.act = null;
+  d.gcd = 0;
+  d.stance = "battle";
+  d.rage = 0;
+  d.cd?.fill(0);
+  d.x = g.training.x;
+  d.z = g.training.z;
+  d.yaw = g.training.yaw;
+  d.hp = d.max;
+}
 const CAST_QUEUE_LIMIT = 5;
 function queueCast(a, i) {
   if (castQueue.length >= CAST_QUEUE_LIMIT) return flash("施放序列已满");
@@ -17195,6 +17480,7 @@ function queueCast(a, i) {
 }
 function ability(i, point) {
   if (mode !== "play" || !book[g.p.c][i]) return;
+  if (g.p.animTest) g.p.animTest = null;
   let a = g.p,
     rem = Math.max(a.gcd, a.act ? a.act.duration - a.act.t : 0);
   // 战士姿态切换（F）：不进入施放序列；切换动作期间其它按键直接拒绝，
@@ -17286,9 +17572,10 @@ function fighterTitle(a) {
   return a.c === "m" ? "法师" : a.c === "a" ? "刺客" : "战士";
 }
 function fighterHudName(a) {
+  if (a.dummy) return "训练木桩";
   if (a.sheep > 0) return "小羊";
   if (a.c === "a" && a.stealthed) return "潜行中的刺客";
-  if (a.skin === "warriorMocap") return "动作版战士";
+  if (a.skin === "warriorMocap") return "动作";
   return a.c === "m" ? "法师" : a.c === "a" ? "刺客" : "战士";
 }
 function panel(el, a, title) {
@@ -17297,6 +17584,8 @@ function panel(el, a, title) {
     timer = (v) => v.toFixed(1) + "s";
   // left 是可见的剩余秒数（目前用在变羊术：debuff 位上直接显示倒计时）。
   const add = (arr, icon, detail, left = null) => arr.push({ icon, detail, left });
+  if (a.dummy)
+    add(good, "木", "训练木桩：固定站位 · 不会还手 · 生命自动回满");
   if (a.c === "a") {
     add(
       good,
@@ -17490,8 +17779,9 @@ function panel(el, a, title) {
   if (!el.firstChild) {
     el.innerHTML = `<span class="right"></span><strong></strong><div class="meter"><i></i></div><div class="meter mana"><i></i></div><div class="states"><div class="iconRow"></div><div class="iconRow"></div></div><div class="combo" role="img" hidden><span>连击点</span><div class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>`;
   }
-  el.querySelector(".right").textContent =
-    `${Math.ceil(a.hp)} / ${a.max}　${
+  el.querySelector(".right").textContent = a.dummy
+    ? "∞"
+    : `${Math.ceil(a.hp)} / ${a.max}　${
       a.c === "m"
         ? "MP " + Math.floor(a.mp)
         : a.c === "w"
@@ -17500,11 +17790,15 @@ function panel(el, a, title) {
     }`;
   el.querySelector("strong").textContent =
     title + " · " + fighterHudName(a);
-  el.querySelector(".meter i").style.width = (100 * a.hp) / a.max + "%";
+  el.querySelector(".meter i").style.width = a.dummy
+    ? "100%"
+    : (100 * a.hp) / a.max + "%";
   const mana = el.querySelector(".mana i");
-  mana.style.width =
-    (a.c === "m" ? a.mp : a.c === "w" ? Math.min(100, a.rage) : a.energy || 0) +
-    "%";
+  mana.parentElement.style.display = a.dummy ? "none" : "";
+  mana.style.width = a.dummy
+    ? "0%"
+    : (a.c === "m" ? a.mp : a.c === "w" ? Math.min(100, a.rage) : a.energy || 0) +
+      "%";
   mana.style.background =
     a.c === "m" ? "" : a.c === "w" ? "#ee6444" : "#61e1d0";
   // 连击点挂在“我方”状态栏下方；敌方仍可在右上角数值中看到 CP。
@@ -17595,8 +17889,17 @@ function updateHUD() {
   panel(
     $("enemy"),
     e,
-    `${g.lock ? "已锁定" : "对手"} · ${!planner ? "普通" : planner.state.failed ? "普通（推演不可用）" : "困难"}`,
+    g.training
+      ? "测试"
+      : `${g.lock ? "已锁定" : "对手"} · ${!planner ? "普通" : planner.state.failed ? "普通（推演不可用）" : "困难"}`,
   );
+  if (!$("animTest").hidden) {
+    $("animState").textContent = g.p.animTest
+      ? `播放中：${g.p.animTest.clip}${g.p.animTest.loop ? " · 循环" : ""}`
+      : g.p.act
+        ? `技能动作：${book[g.p.c][g.p.act.i][0]}`
+        : "待机 / 可选择任意动作";
+  }
   paintAura();
   let ec = $("enemyCast"),
     q = e.act;
@@ -17767,6 +18070,7 @@ $("again").onclick = () => {
 };
 onkeydown = (e) => {
   if (e.repeat) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || "")) return;
   let k = e.code;
   if (k === "KeyM") {
     muted = !muted;
@@ -18116,6 +18420,7 @@ function frame(now) {
         acc -= 1 / 120;
       }
     }
+    if (g.training) holdTrainingDummy();
     shake *= Math.exp(-dt * 13);
     paint(g, elapsed, dt, angle, 0, 0, shake);
     updateHUD();
