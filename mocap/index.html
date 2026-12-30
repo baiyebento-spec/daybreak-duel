@@ -41,20 +41,20 @@
   .card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,rgba(15,17,34,.96),rgba(8,10,20,.96));box-shadow:0 26px 70px rgba(0,0,0,.4);transition:transform .22s,border-color .22s,box-shadow .22s}
   .card:hover{transform:translateY(-4px);box-shadow:0 34px 90px rgba(0,0,0,.55)}
   .card.warrior:hover{border-color:rgba(224,183,126,.55)}
-  .card.assassin:hover{border-color:rgba(185,164,234,.62)}
+  .card.assassin:hover{border-color:rgba(143,169,214,.62)}
   .poster{position:relative;display:block;background:#070812;overflow:hidden}
   .poster img{display:block;width:100%;aspect-ratio:1592/1184;object-fit:cover;filter:saturate(1.02);transition:transform .5s ease}
   .card:hover .poster img{transform:scale(1.025)}
   .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,14,0) 55%,rgba(5,6,14,.72) 100%);pointer-events:none}
   .poster .role{position:absolute;left:16px;top:14px;z-index:2;font:600 10px/1 Georgia,serif;letter-spacing:.2em;padding:7px 10px;border-radius:999px;background:rgba(6,8,17,.76);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px)}
   .warrior .role{color:var(--gold2)}
-  .assassin .role{color:var(--violet2)}
+  .assassin .role{color:#8fa9d6}
   .body{padding:19px 21px 21px;display:flex;flex-direction:column;flex:1;gap:11px}
   .titleRow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .titleRow h2{margin:0;font-size:24px;letter-spacing:.02em;color:#f5f0e8}
   .titleRow .en{font:12px/1.4 Georgia,serif;letter-spacing:.12em;color:var(--dim);text-align:right}
   .warrior .titleRow h2{color:var(--gold2)}
-  .assassin .titleRow h2{color:var(--violet2)}
+  .assassin .titleRow h2{color:#a9c1e6}
   .desc{margin:0;font-size:13px;line-height:1.8;color:#a8a5bb;min-height:3.6em}
   .nums{display:flex;gap:18px;flex-wrap:wrap;padding:10px 0 2px;border-top:1px solid rgba(255,255,255,.07)}
   .nums span{font-size:11px;color:var(--dim)}
@@ -62,11 +62,11 @@
   .tags{display:flex;flex-wrap:wrap;gap:6px}
   .tag{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.11);color:#c9c4dc;background:rgba(255,255,255,.035)}
   .warrior .tag{border-color:rgba(224,183,126,.22);color:#e2caa7}
-  .assassin .tag{border-color:rgba(185,164,234,.26);color:#d1c4f1}
+  .assassin .tag{border-color:rgba(143,169,214,.26);color:#c9d9f2}
   .open{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;padding:11px 15px;border-radius:12px;font-size:13px;font-weight:600;letter-spacing:.03em;transition:.18s;border:1px solid transparent}
   .open span:last-child{font-size:16px;opacity:.8}
   .warrior .open{background:linear-gradient(180deg,#e0b77e,#b48146);color:#1a1209;border-color:#f0d5a5}
-  .assassin .open{background:linear-gradient(180deg,#b9a4ea,#7a64c0);color:#0f0a1c;border-color:#dccfff}
+  .assassin .open{background:linear-gradient(180deg,#8fa9d6,#3a5684);color:#07101e;border-color:#dce8fa}
   .open:hover{filter:brightness(1.08)}
   .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:34px 0 6px;padding-top:24px;border-top:1px solid var(--line)}
   .note{padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(8,10,20,.5)}
@@ -134,21 +134,21 @@
 
     <a class="card assassin" id="assassin" href="assassin.html">
       <div class="poster">
-        <span class="role">NIGHTGLASS · DUAL DAGGER</span>
-        <img src="assets/assassin-preview.jpg" alt="夜帷刺客动作备份预览界面：双持劈砍、完整跳斩、潜行与踢击" loading="eager">
+        <span class="role">NIGHTGLASS · ARMORED REBUILD</span>
+        <img src="assets/assassin-preview.jpg" alt="夜帷刺客暗甲重铸预览：暗蓝钢甲 / 银边 / 红布饰 / 骷髅胸徽，含双持劈砍、另一版重斩、跳斩与潜行" loading="eager">
       </div>
       <div class="body">
         <div class="titleRow">
-          <h2>夜帷刺客</h2>
-          <div class="en">SHADOW BLADES<br>DUAL DAGGERS</div>
+          <h2>夜帷刺客 · 暗甲重铸</h2>
+          <div class="en">ARMORED<br>REBUILD</div>
         </div>
-        <p class="desc">双匕首刺客动作库：双持劈砍 / 横斩 / 连刺、完整跳斩、背刺、踢击、潜行蹲伏、四向闪避、投掷与开锁；握持修正，两手均为直刃短剑（0.964 m，×1.35）；攻击等 23 段站姿锁定（腿脚 IK）不再滑步，并保留 13 段基线动作。</p>
+        <p class="desc">按参考图重建的暗甲刺客：暗蓝钢甲 + 亮银镶边 + 血红布饰 + 银色骷髅胸徽 + 尖冠红面罩 + 带刺大肩甲 + 护手 / 胫甲 / 甲靴。保留 v3 的 59 段动作（KayKit 46 + 原版/基线 13）、23 段站姿锁定 IK 与双直刃 Nightfang（0.964 m）；新增 37 段另一版动作（Quaternius UAL1/UAL2 + KinemIQ 剑术，筛选「另一版」）。</p>
         <div class="nums">
-          <span><b>46</b>段新动作</span>
+          <span><b>83</b>段可选动作</span>
           <span><b>13</b>段基线保留</span>
-          <span><b>59</b>段总计</span>
+          <span><b>96</b>段总计</span>
         </div>
-        <div class="tags"><span class="tag">双持</span><span class="tag">背刺</span><span class="tag">跳斩</span><span class="tag">潜行</span><span class="tag">闪避</span><span class="tag">投掷</span><span class="tag">开锁</span></div>
+        <div class="tags"><span class="tag">暗甲重铸</span><span class="tag">另一版 37</span><span class="tag">KayKit 46</span><span class="tag">双直刃</span><span class="tag">站姿锁定</span><span class="tag">原版 13</span></div>
         <span class="open"><span>打开夜帷刺客预览</span><span>→</span></span>
       </div>
     </a>
