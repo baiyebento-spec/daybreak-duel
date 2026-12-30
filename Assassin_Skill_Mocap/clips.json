@@ -1,0 +1,83 @@
+{
+  "title": "夜帷刺客 · 技能抽取动作（Assassin Skill Mocap）",
+  "source": "Assassin_Armored_Backup/assassin-nightglass-armored.glb（v5.1）",
+  "skeleton": "Nightglass 25 骨 / 29 节点 / 60 Hz / 75 通道",
+  "files": {
+    "assassin-skills.glb": "游戏原皮甲刺客模型（DawnRing-Dev 的 assassin-nightglass.glb 模型/骨架/材质）+ 仅此 7 段动画",
+    "assassin-skills-armored.glb": "暗甲重铸模型（v5.1）+ 仅此 7 段动画（用于预览 / 对照）"
+  },
+  "clips": [
+    {
+      "name": "Alt_Idle",
+      "use": "自然待机（脱战 / 大厅）",
+      "where": "Idle 循环",
+      "duration": 2.5,
+      "frames": 151,
+      "fps": 60,
+      "channels": 75
+    },
+    {
+      "name": "Alt_SwordIdle",
+      "use": "戒备待机（锁定敌人后）",
+      "where": "战斗中的站立待机",
+      "duration": 1.6667,
+      "frames": 101,
+      "fps": 60,
+      "channels": 75
+    },
+    {
+      "name": "Alt_Jog",
+      "use": "正常跑（Run）",
+      "where": "非疾跑状态下的奔跑",
+      "duration": 0.9333,
+      "frames": 57,
+      "fps": 60,
+      "channels": 75
+    },
+    {
+      "name": "Alt_Sprint",
+      "use": "疾跑（a8 疾跑期间）",
+      "where": "疾跑增益生效时的奔跑",
+      "duration": 0.6667,
+      "frames": 41,
+      "fps": 60,
+      "channels": 75
+    },
+    {
+      "name": "Alt_Slash_A",
+      "use": "剔骨（原「刺骨」a2）",
+      "where": "剔骨技能动作",
+      "duration": 1.4,
+      "frames": 85,
+      "fps": 60,
+      "channels": 75
+    },
+    {
+      "name": "Alt_AttackStance",
+      "use": "挥砍（原「刺击」a1）",
+      "where": "挥砍技能动作",
+      "duration": 1.5333,
+      "frames": 93,
+      "fps": 60,
+      "channels": 75
+    },
+    {
+      "name": "Dw_Light_03",
+      "use": "毁伤（新技能 a11）",
+      "where": "双匕首毁伤动作",
+      "duration": 1.1167,
+      "frames": 68,
+      "fps": 60,
+      "channels": 75
+    }
+  ],
+  "gameUse": {
+    "Idle": "Alt_Idle（自然待机，未锁定 / 大厅）",
+    "Guard": "Alt_SwordIdle（戒备待机，锁定敌人后）",
+    "Run": "Alt_Jog（正常跑）",
+    "Sprint": "Alt_Sprint（技能「疾跑」生效期间）",
+    "a1": "Alt_AttackStance（技能改名「挥砍」，原「刺击」）",
+    "a2": "Alt_Slash_A（技能改名「剔骨」，原「刺骨」）",
+    "a11": "Dw_Light_03（新技能「毁伤」）"
+  }
+}
