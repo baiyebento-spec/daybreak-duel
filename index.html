@@ -6945,7 +6945,7 @@ const book = {
       "切换姿态",
       0,
       0,
-      "F：战斗 ⇄ 防御 · 进防需 20 怒气并清空 · 防姿输出/承伤 ×0.8",
+      "F：战斗 ⇄ 防御 · 切换不耗怒气并保留最多 20 点 · 防姿输出/承伤 ×0.8",
       0,
     ],
   ],
@@ -6954,14 +6954,14 @@ const book = {
     ["普通攻击", 0, 2, "8 码近战 · 5% 伤害 · 可暴击（35% / 200%）· 不产生连击点", 8],
     ["挥砍", 0, 0, "8 码近战 · 5% 伤害 · 消耗 30 能量 · 获得 1 个连击点", 8],
     ["剔骨", 0, 0, "终结技 · 消耗全部连击点 · 每点造成 5% 伤害（最多 25%）· 消耗 20 能量", 8],
-    ["潜行", 0, 6, "仅脱战时可用 · 6 秒冷却 · 进入潜行，敌人无法锁定；攻击或受到伤害会显形", 0],
+    ["潜行", 0, 6, "仅脱战时可用 · 6 秒冷却 · 进入潜行，敌人不可见（只有自己能看见）；攻击或受到伤害会显形；10 码内的刺客对手可以察觉", 0],
     ["偷袭", 0, 0, "需要潜行 · 消耗 40 能量 · 使目标昏迷 4 秒并获得 2 个连击点（无直接伤害）", 8],
     ["晕击", 0, 20, "终结技 · 至少 1 连击点 · 消耗全部连击点与 20 能量 · 昏迷（连击点×1）秒", 8],
     [
       "消失",
       0,
       60,
-      "可在战斗中施放 · 立即进入潜行 · 解除定身与减速 · 1 秒内免疫所有伤害 · 冷却 60 秒",
+      "可在战斗中施放 · 立即进入潜行（敌人不可见）· 解除定身与减速 · 1 秒内免疫所有伤害 · 冷却 60 秒",
       0,
     ],
     [
@@ -7288,6 +7288,9 @@ function fighter(c, z) {
     motion: 0,
     think: 1.35,
     kite: 0,
+    // AI 在看不见潜行目标时的随机游走路径点与法师下一次随机暴风雪的预定时刻。
+    roamPoint: null,
+    huntBlizzardAt: 0,
     rootBy: null,
     bladestorm: 0,
     bladestormTick: 0,
@@ -7346,8 +7349,8 @@ const ASSASSIN_ACTIONS = {
 };
 const dashWindup = 0.12;
 // 黑誓 · 铁誓壁垒规则（BlackVow_Protection/warrior.mjs）。数值由模块给出：
-// 进入防御需要 20 怒气并清空；防御姿态输出与承伤均为 ×0.8；盾反持续 2 秒。
-const STANCE_COST = 20,
+// 姿态切换不消耗怒气，切换时最多保留 20 点；防御姿态输出与承伤均为 ×0.8；盾反持续 2 秒。
+const STANCE_RAGE_CAP = 20,
   DEFENSIVE_OUT = 0.8,
   DEFENSIVE_IN = 0.8,
   SHIELD_REFLECT_SECONDS = 2;
@@ -7395,6 +7398,11 @@ class Match {
   }
   other(a) {
     return a === this.p ? this.e : this.p;
+  }
+  // 潜行可见性：潜行中的刺客对敌人不可见；只有刺客能在 10 码内察觉另一个潜行刺客。
+  // 未潜行的目标对所有观察者天然可见。渲染、玩家技能判定与 AI 共用这一条规则。
+  canSeeStealthed(a, b) {
+    return !b?.stealthed || (a?.c === "a" && dist(a, b) <= 10 + 1e-8);
   }
   // Cooldowns after talent modifiers. Kept on Match so the tactics worker gets
   // the same values when its copy of the class is serialized.
@@ -7689,10 +7697,9 @@ class Match {
       return "";
     }
     if (i === 6 || i === 7 || i === 8 || i === 9 || i === 10) return "";
-    // 潜行中的刺客无法被锁定；近战与偷袭都需要先显形或等待对方出手。
-    // 双方同时潜行时仍可互相先手，避免刺客内战陷入永久僵局。
-    if (b.c === "a" && b.stealthed && !a.stealthed)
-      return "目标潜行中 · 无法锁定";
+    // 潜行中的刺客通常不可见；刺客可以在 10 码内察觉另一个潜行刺客，并以此先手。
+    if (b.stealthed && !this.canSeeStealthed(a, b))
+      return "目标潜行中 · 不在 10 码察觉范围";
     if (i === 4 && !a.stealthed) return "需要在潜行状态下使用";
     if ((i === 2 || i === 5) && (a.combo || 0) < 1)
       return "需要至少 1 个连击点";
@@ -7725,13 +7732,11 @@ class Match {
     const escape = a.stun > 0 && a.c === "m" && (i === 4 || block);
     if (a.stun && !escape) return "昏迷中 · 可用闪现术解除";
     // 姿态切换是一个独立的 0.8 / 0.7 秒动作：不受旧技能公共冷却影响，但切换中不能连续切换。
-    // 只有进入防御需要 20 怒气；退回战斗不需要怒气。两种切换都会清空怒气并取消盾反。
+    // 切换不消耗怒气（切换时最多保留 20 点）；任一方向切换都会取消盾反。
     if (a.c === "w" && i === 10) {
       if (this.startDelay > 0) return "准备中 · 等待倒计时";
       if (a.act) return "动作进行中";
       if (a.bladestorm > 0) return "剑刃风暴期间无法切换姿态";
-      if (a.stance !== "defensive" && a.rage + 1e-9 < STANCE_COST)
-        return `怒气不足 · 进入防御姿态需要 ${STANCE_COST} 点`;
       return "";
     }
     // 黑誓 · 铁誓壁垒的防御姿态限制：拦截 / 致死打击 / 旋风斩 / 剑刃风暴不可用。
@@ -8032,14 +8037,14 @@ class Match {
     let s = book[a.c][i],
       b = this.other(a),
       id = a.c + i;
-    // 切换姿态：立即变身（防→战 时装备在动作结束才换）、清空怒气与盾反，并锁定
+    // 切换姿态：立即变身（防→战 时装备在动作结束才换）、怒气最多保留 20 点并取消盾反，锁定
     // 0.8 / 0.7 秒的切换动作。期间移动与其它技能都会被阻止。
     if (a.c === "w" && i === 10) {
       const targetStance = a.stance === "defensive" ? "battle" : "defensive",
         clip = targetStance === "defensive" ? "wDef" : "wBat",
         duration = targetStance === "defensive" ? 0.8 : 0.7;
       a.stance = targetStance;
-      a.rage = 0;
+      a.rage = Math.min(Math.max(0, a.rage || 0), STANCE_RAGE_CAP);
       a.stanceHold = targetStance === "defensive" ? 8 : 1.5;
       if (a.reflect > 0) {
         a.reflect = 0;
@@ -9024,16 +9029,98 @@ class Match {
     }
     return !this.use(a, fire && (!lance || (a.mp >= 20 && !b.root)) ? 2 : 7);
   }
-  // 夜帷刺客 AI：读秒先潜行，近身后偷袭起手，积攒连击点，再接晕击/刺骨收尾。
+  // —— 潜行目标 AI：随机走位与随机暴风雪 ——
+  // 在圆形场地内取一个不在石柱核心的随机点，用于看不见目标时的游走 / 随机暴风雪落点。
+  randomArenaPoint(limit = 25.4, avoid = null) {
+    // 先随机取一个方向/半径；若落在石柱里或太靠近 avoid 点，则按黄金角旋转、换半径，
+    // 保证即使 random() 恒定（测试用）也能取到可走的随机点。
+    const angle0 = this.random() * Math.PI * 2,
+      radius0 = Math.sqrt(this.random()) * limit,
+      golden = 2.399963229728653;
+    for (let tries = 0; tries < 16; tries++) {
+      const angle = angle0 + tries * golden,
+        radius =
+          tries === 0
+            ? radius0
+            : Math.sqrt((tries * 0.6180339887498949) % 1) * limit,
+        x = Math.cos(angle) * radius,
+        z = Math.sin(angle) * radius;
+      if ([-13.716, 13.716].some((cx) => Math.hypot(x - cx, z) < 4.572 + 1.2))
+        continue;
+      if (avoid && Math.hypot(x - avoid.x, z - avoid.z) < avoid.r) continue;
+      return { x, z };
+    }
+    return { x: 0, z: 0 };
+  }
+  roamRandom(a, dt) {
+    const point = a.roamPoint;
+    if (
+      !point ||
+      this.time >= point.until ||
+      Math.hypot(point.x - a.x, point.z - a.z) < 0.8
+    ) {
+      const next = this.randomArenaPoint(25.4, { x: a.x, z: a.z, r: 4 });
+      a.roamPoint = {
+        x: next.x,
+        z: next.z,
+        until: this.time + 4 + this.random() * 3,
+      };
+    }
+    const target = a.roamPoint,
+      dx = target.x - a.x,
+      dz = target.z - a.z,
+      d = Math.hypot(dx, dz);
+    if (d < 0.05) return;
+    a.yaw = Math.atan2(dx, dz);
+    this.move(a, dx, dz, dt, Math.max(0, d - 0.2));
+  }
+  randomBlizzardPoint(a) {
+    const point = this.randomArenaPoint(25.4),
+      dx = point.x - a.x,
+      dz = point.z - a.z,
+      d = Math.hypot(dx, dz),
+      maxRange = book.m[10][4] - 0.5;
+    if (d <= maxRange) return point;
+    // 随机点超出 30 码射程时沿连线缩回射程内（圆形场地是凸集，缩回后仍在场内）。
+    const k = maxRange / d;
+    return { x: a.x + dx * k, z: a.z + dz * k };
+  }
+  // 法师 AI 的搜寻潜行刺客模式：看不见目标时随机游走，并在场地随机位置施放暴风雪，
+  // 期待某一跳命中把刺客打出来（命中即按潜行规则显形）。引导期间必须站定。
+  mageHuntStealth(dt) {
+    const a = this.e;
+    if (a.stun > 0 || a.sheep > 0 || a.iceBlock > 0) return;
+    if (this.startDelayEnabled && this.startDelay > 0) return;
+    if (a.act?.id === "m10") return;
+    if (a.act) {
+      // 目标已经潜行：放弃正在读条的指向法术，瞬发动作播完再继续搜寻。
+      if (this.casting(a)) a.act = null;
+      return;
+    }
+    if (!a.silence && !a.gcd && a.mp + 1e-9 >= manaCost(a, 10)) {
+      if (!a.huntBlizzardAt) a.huntBlizzardAt = this.time + 1 + this.random() * 1.6;
+      if (this.time >= a.huntBlizzardAt) {
+        const point = this.randomBlizzardPoint(a);
+        if (point && this.use(a, 10, point) === "") {
+          a.huntBlizzardAt = this.time + 3 + this.random() * 1.6;
+          return;
+        }
+        a.huntBlizzardAt = this.time + 0.6 + this.random() * 0.6;
+      }
+    }
+    this.roamRandom(a, dt);
+  }
+  // 夜帷刺客 AI：读秒先潜行，近身后偷袭起手，积攒连击点，再接晕击/剔骨收尾。
   assassinBot(dt) {
     const a = this.e,
       b = this.p,
       d = dist(a, b),
       x = b.x - a.x,
-      z = b.z - a.z;
+      z = b.z - a.z,
+      hidden = b.stealthed && !this.canSeeStealthed(a, b);
     if (a.iceBlock > 0 || a.sheep > 0 || a.stun > 0) return;
-    // 目标潜行且自己未潜行时无法锁定；目标被寒冰屏障保护时等待。
-    if ((b.stealthed && !a.stealthed) || b.iceBlock > 0) return;
+    // 目标被寒冰屏障保护时等待；潜行中的目标仍要先完成潜行 / 涂毒准备。
+    if (b.iceBlock > 0 && !hidden) return;
     const countdown = this.startDelayEnabled && this.startDelay > 0;
     if (
       !a.stealthed &&
@@ -9056,6 +9143,13 @@ class Match {
     }
     if (countdown) return;
     if (a.act?.id === "a7" || a.act?.id === "a9") return;
+    // 看不见潜行目标：不知道对方位置，在场地内随机游走；进入 10 码察觉范围后
+    // 由下方正常接近并在 8 码内用偷袭先手。
+    if (hidden) {
+      if (a.act) return;
+      this.roamRandom(a, dt);
+      return;
+    }
     // 低生命时用消失脱离锁定，免疫结束后再从潜行重新起手。
     if (
       a.battle > 0 &&
@@ -9161,12 +9255,18 @@ class Match {
     if (b.iceBlock > 0) {
       return;
     }
-    if (b.c === "a" && b.stealthed && !(a.c === "a" && a.stealthed)) {
-      if (this.casting(a)) a.act = null;
-      return;
-    }
     if (a.c === "a") {
       this.assassinBot(dt);
+      return;
+    }
+    // 潜行目标对法师 / 战士不可见：法师随机游走并在随机落点施放暴风雪（尝试命中显形），
+    // 战士既看不到也锁不定，只在原地等待。
+    if (b.stealthed && !this.canSeeStealthed(a, b)) {
+      if (a.c === "m") {
+        this.mageHuntStealth(dt);
+        return;
+      }
+      if (this.casting(a)) a.act = null;
       return;
     }
     // 法师 AI 在致命压力下开启寒冰屏障（冷却 30 秒，6 秒内完全停滞）。
@@ -9448,7 +9548,7 @@ class Match {
         !a.act &&
         !a.stun &&
         !a.gcd &&
-        a.rage + 1e-9 >= STANCE_COST &&
+        a.rage + 1e-9 >= STANCE_RAGE_CAP &&
         (threatened || a.hp <= a.max * 0.5)
       ) {
         if (!this.use(a, 10)) return;
@@ -9947,7 +10047,7 @@ class Match {
       if (this.end) return;
     }
     // 夜帷刺客的普通攻击是独立的 2 秒近战时钟：任何进攻技能都会开启它，
-    // 随后即使不再按键也会自动挥击；潜行、被控、目标潜行/冰障或离开 8 码时暂停。
+    // 随后即使不再按键也会自动挥击；潜行、被控、目标不可见/冰障或离开 8 码时暂停。
     // 与战士普攻一样，它不占公共冷却，也不消耗能量或产生连击点。
     for (const a of [p, e]) {
       if (a.c !== "a") continue;
@@ -9961,7 +10061,7 @@ class Match {
         a.iceBlock ||
         a.swing ||
         a.hp <= 0 ||
-        target.stealthed ||
+        (target.stealthed && !this.canSeeStealthed(a, target)) ||
         target.iceBlock ||
         dist(a, target) > book.a[0][4] ||
         this.targetBlocked(a, target, 0.2)
@@ -10371,7 +10471,7 @@ function createPlanner(match) {
       defaultBuild,
       rageCost,
       dashWindup,
-      STANCE_COST,
+      STANCE_RAGE_CAP,
       DEFENSIVE_OUT,
       DEFENSIVE_IN,
       SHIELD_REFLECT_SECONDS,
@@ -14093,6 +14193,8 @@ function avatar(key) {
   actor.setVisible = (visible) => {
     root.visible = visible;
     if (!visible) {
+      // 潜行不可见或未上场时，同时隐藏模型根节点，避免任何子节点残留可见状态。
+      champion.visible = false;
       const bv = modelState?.blackvow;
       if (bv) {
         bv.fx?.clear();
@@ -14860,13 +14962,16 @@ function closeRangeLift(distance) {
 function paint(g, t, dt, angle, zoom, pitch, shake) {
   let { p, e } = g;
   const pActor = actorFor(p, 0),
-    eActor = actorFor(e, 1);
+    eActor = actorFor(e, 1),
+    // 玩家视角：自己操控的潜行刺客始终可见；敌方潜行刺客只有在玩家也是刺客且
+    // 进入 10 码察觉范围时才显示。法师 / 战士看不到潜行的敌方刺客。
+    eHidden = e.stealthed && !g.canSeeStealthed(p, e);
   for (const actor of actors)
     if (actor !== pActor && actor !== eActor) actor.setVisible(false);
   pActor.setVisible(true);
-  eActor.setVisible(true);
+  eActor.setVisible(!eHidden);
   pActor(p, t, false, p.hp <= 0, !!g.lock);
-  eActor(e, t, e === g.e && g.lock, e.hp <= 0, !!g.lock);
+  if (!eHidden) eActor(e, t, e === g.e && g.lock, e.hp <= 0, !!g.lock);
   for (let j = effects.length - 1; j >= 0; j--) {
     let k = effects[j],
       o = k.o;
@@ -17742,7 +17847,8 @@ function fighterTitle(a) {
 }
 function fighterHudName(a) {
   if (a.sheep > 0) return "小羊";
-  if (a.c === "a" && a.stealthed) return "潜行中的刺客";
+  if (a.c === "a" && a.stealthed)
+    return a === g.p || g.canSeeStealthed(g.p, a) ? "潜行中的刺客" : "刺客";
   return a.c === "m" ? "法师" : a.c === "a" ? "刺客" : "战士";
 }
 function panel(el, a, title) {
@@ -17753,15 +17859,17 @@ function panel(el, a, title) {
   const add = (arr, icon, detail, left = null) => arr.push({ icon, detail, left });
   if (a.c === "a") {
     const t = a.talents || [];
-    add(
-      good,
-      "◈",
-      a.stealthed
-        ? `潜行中：敌人无法锁定 · 攻击或受击显形${a.cd[3] > 0 ? ` · 冷却 ${timer(a.cd[3])}` : ""}`
-        : a.battle > 0
-          ? `战斗中：${timer(a.battle)} 后脱战，方可再次潜行`
-          : `已脱战：可进入潜行${a.cd[3] > 0 ? `（冷却 ${timer(a.cd[3])}）` : ""}`,
-    );
+    // 敌方潜行者在玩家视角不可见时不显示「潜行中」状态，避免状态栏泄露其位置/状态。
+    if (!(a.stealthed && a === g.e && !g.canSeeStealthed(g.p, a)))
+      add(
+        good,
+        "◈",
+        a.stealthed
+          ? `潜行中：敌人不可见 · 攻击或受击显形 · 10 码内可被刺客察觉${a.cd[3] > 0 ? ` · 冷却 ${timer(a.cd[3])}` : ""}`
+          : a.battle > 0
+            ? `战斗中：${timer(a.battle)} 后脱战，方可再次潜行`
+            : `已脱战：可进入潜行${a.cd[3] > 0 ? `（冷却 ${timer(a.cd[3])}）` : ""}`,
+      );
     if (a.vanishImmune > 0)
       add(
         good,
