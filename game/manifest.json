@@ -1,0 +1,106 @@
+{
+  "build": {
+    "bytes": 74177943,
+    "sha256": "f367f54fe18ac6586cf8d2041ef026ffd9fdce24dc9e69392f76472f4c2e5ff0",
+    "source": "DawnRing-Dev/Daybreak.html",
+    "builtAt": "2026-12-31"
+  },
+  "chunkSize": 4000000,
+  "chunks": [
+    {
+      "name": "daybreak-f367f54f-00.bin",
+      "bytes": 4000000,
+      "sha256": "20c4d6bc7db93912d7c158a3eae723584d6b0f5421215ebc4fbd007b5e41492f"
+    },
+    {
+      "name": "daybreak-f367f54f-01.bin",
+      "bytes": 4000000,
+      "sha256": "78f00273cde03fb40ea74b405fa1bd97d4f9016461d907ed1eb75be0f5fe76b0"
+    },
+    {
+      "name": "daybreak-f367f54f-02.bin",
+      "bytes": 4000000,
+      "sha256": "6430941d515465411bf6ccbebb9d6ddc052d3af77f5f3f1d667b973a782985f4"
+    },
+    {
+      "name": "daybreak-f367f54f-03.bin",
+      "bytes": 4000000,
+      "sha256": "027e58b28bb520dcb34b3b5bddc5bd301e13701856a6ad33c7554cc48e7adbbb"
+    },
+    {
+      "name": "daybreak-f367f54f-04.bin",
+      "bytes": 4000000,
+      "sha256": "9aaf6ff357822feac9eebb8cdcadc2f8280f7c2c2e5744a6c6c30762637016c4"
+    },
+    {
+      "name": "daybreak-f367f54f-05.bin",
+      "bytes": 4000000,
+      "sha256": "cc2cd4e180cd03333e530757933d0a58ef55f32021508c187c720c2a286db8fb"
+    },
+    {
+      "name": "daybreak-f367f54f-06.bin",
+      "bytes": 4000000,
+      "sha256": "055aad44492518de42f2103ed5b7169ba24af263a8fc5a3fa1fcdfd08e5282ae"
+    },
+    {
+      "name": "daybreak-f367f54f-07.bin",
+      "bytes": 4000000,
+      "sha256": "ebb55bc79ea94134290158d3ffb18a971c0009ef0714b15a306c4475bad470a9"
+    },
+    {
+      "name": "daybreak-f367f54f-08.bin",
+      "bytes": 4000000,
+      "sha256": "48d0ca06612e47ce8ce4660ce1d4c05e1b3725bea2b1a5e2693cddbf3137d5be"
+    },
+    {
+      "name": "daybreak-f367f54f-09.bin",
+      "bytes": 4000000,
+      "sha256": "fe8c2146faff511be0a4c7ea278a37c2f91adc9d70fce370f2f2c2234ae18253"
+    },
+    {
+      "name": "daybreak-f367f54f-10.bin",
+      "bytes": 4000000,
+      "sha256": "ec80ab90c538ddb274b976490205ee62d263f5775e1ecff41533d46d6475ac58"
+    },
+    {
+      "name": "daybreak-f367f54f-11.bin",
+      "bytes": 4000000,
+      "sha256": "5a64283fef9a097114d89ca7bb8019deb380f9c929e0dfb1b02988260376e38d"
+    },
+    {
+      "name": "daybreak-f367f54f-12.bin",
+      "bytes": 4000000,
+      "sha256": "719bf152dcfff93cc35fa728d276f21f2c7b9e09eddfcb8a70166710222c9d57"
+    },
+    {
+      "name": "daybreak-f367f54f-13.bin",
+      "bytes": 4000000,
+      "sha256": "8d92e6d03c67300c3dbcc0fa42b18ec3434b8580fcfa53a89881bf984b733eec"
+    },
+    {
+      "name": "daybreak-f367f54f-14.bin",
+      "bytes": 4000000,
+      "sha256": "d7afd2117a635e8468e2122a275a9f7ac0e93d5564feea22ddbc74b1b2aeffe3"
+    },
+    {
+      "name": "daybreak-f367f54f-15.bin",
+      "bytes": 4000000,
+      "sha256": "6de5dfd7ed3eb9f5cab768bfbe6ac54a564d1987436c0de25a3b4bd5a8f6bcc6"
+    },
+    {
+      "name": "daybreak-f367f54f-16.bin",
+      "bytes": 4000000,
+      "sha256": "53a420c79ceb7d8ad69440cd4a5d4bff769c4a9aacd422c59e6fda22896430b0"
+    },
+    {
+      "name": "daybreak-f367f54f-17.bin",
+      "bytes": 4000000,
+      "sha256": "ace165afcb8c9adc7d96e7f2f4053758dd37bb4ab4f00590c47422169dd8901c"
+    },
+    {
+      "name": "daybreak-f367f54f-18.bin",
+      "bytes": 2177943,
+      "sha256": "a4fe988b3cd7a5330819d6f21d74722dd5fa34fe2e2244866da2550917c219ba"
+    }
+  ]
+}
