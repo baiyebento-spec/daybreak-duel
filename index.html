@@ -42,13 +42,40 @@ button{display:none;margin-top:22px;color:#1a1408;background:#e8c98c;border:0;bo
     if(started)return; started = true;
     panel.hidden = false; panel.classList.remove("error"); retry.style.display = "none"; bar.value = 0; num.textContent = "0%"; msg.textContent = "正在载入游戏资源…";
     try{
+      // 分片文件名带构建哈希，可以安全长期缓存。优先从 Cache Storage 读；
+      // 只有首次访问（或用户清除了站点数据）才真正下载 74MB。
+      if(navigator.storage && navigator.storage.persist){ try{ navigator.storage.persist().catch(function(){}); }catch(e){} }
+      var CACHE_NAME = "daybreak-game-chunks";
+      var cache = null;
+      try{ if(window.caches) cache = await caches.open(CACHE_NAME); }catch(e){ cache = null; }
+      if(cache){
+        try{
+          var keep = {};
+          for(var m=0;m<manifest.length;m++) keep[new URL("./game/chunks/" + manifest[m].name, location.href).href] = true;
+          var keys = await cache.keys();
+          for(var k=0;k<keys.length;k++) if(!keep[keys[k].url]) await cache.delete(keys[k]);
+        }catch(e){}
+      }
       var buffers = [], loaded = 0;
       for(var i=0;i<manifest.length;i++){
         var item = manifest[i];
-        var res = await fetch("./game/chunks/" + item.name, { cache: "no-store" });
-        if(!res.ok) throw Error("资源响应 " + res.status + "：" + item.name);
-        var b = await res.arrayBuffer();
-        if(b.byteLength !== item.bytes) throw Error("资源不完整：" + item.name);
+        var url = new URL("./game/chunks/" + item.name, location.href).href;
+        var b = null;
+        if(cache){
+          try{
+            var hit = await cache.match(url);
+            if(hit){ var cb = await hit.arrayBuffer(); if(cb.byteLength === item.bytes) b = cb; else await cache.delete(url); }
+          }catch(e){ b = null; }
+        }
+        if(!b){
+          var res = await fetch(url);
+          if(!res.ok) throw Error("资源响应 " + res.status + "：" + item.name);
+          b = await res.arrayBuffer();
+          if(b.byteLength !== item.bytes) throw Error("资源不完整：" + item.name);
+          if(cache){
+            try{ await cache.put(url, new Response(b, { headers: { "Content-Type": "application/octet-stream" } })); }catch(e){}
+          }
+        }
         buffers.push(b); loaded += b.byteLength;
         var pct = Math.floor(loaded / total * 100); bar.value = pct;
         num.textContent = pct + "% · " + (loaded / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " MB";

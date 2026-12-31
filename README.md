@@ -4,7 +4,7 @@ DawnRing / Daybreak Duel 的在线版本。根目录的 `index.html` 是在线�
 
 ## 最新游戏更新（2026-12-31 · 三曜法师 Aether 动捕施法版 + 夜帷刺客 Nightglass-Flow）
 
-在线版已更新为最新构建（单文件游戏本体 **74,179,651 字节**，SHA-256 `2A1D54DFE4977BFB538158E7E79BFBE2B48E428A83CEAEAAAC039E8A2283B544`）。由于 GitHub REST API 对超大单文件 blob 的单次上传有限制，在线版把单文件构建按 **4MB × 19 片**存于 `game/chunks/`（`daybreak-2a1d54df-00.bin` … `-18.bin`），根目录 `index.html` 是约 5KB 的加载页：按 `game/manifest.json` 顺序取回分片、校验字节数后拼成 Blob 交给全屏 iframe 运行，访问地址与玩法不变。工作区 `DawnRing-Dev/Daybreak.html` 仍是完整的单文件构建。本版内容：
+在线版已更新为最新构建（单文件游戏本体 **74,179,651 字节**，SHA-256 `2A1D54DFE4977BFB538158E7E79BFBE2B48E428A83CEAEAAAC039E8A2283B544`）。由于 GitHub REST API 对超大单文件 blob 的单次上传有限制，在线版把单文件构建按 **4MB × 19 片**存于 `game/chunks/`（`daybreak-2a1d54df-00.bin` … `-18.bin`），根目录 `index.html` 是约 7KB 的加载页：按 `game/manifest.json` 顺序取回分片、校验字节数后拼成 Blob 交给全屏 iframe 运行，访问地址与玩法不变。工作区 `DawnRing-Dev/Daybreak.html` 仍是完整的单文件构建。本版内容：
 
 - **三曜法师 Aether（Aether-Mage-Mocap，Rokoko 动捕施法版）**：新外观模型 20,760,068 字节 / 205,184 三角面 / 25 骨 / 14 段动作 / 11 种材质 / 4 张内嵌贴图，SHA-256 `8A1BAEF459346F1912952F73C2D4BE983B2C7D70442D3ADD1532EA7ECB41038B`。法杖 `AstralStaff` 改为悬浮在背后 `BackSocket` 下，角色空手施法；基础动作为 `Alt_Idle` / `Alt_Walk` / `Alt_Jog`、受击后仰与 `Mocap_Death`。
 - **动作映射**：需要读条的技能统一改用 `Mocap_BoltCast` —— 寒冰箭（3 s，timeScale 1.333）、火球术（3 s，1.333）、次级冰箭术（1 s，4.0）、变羊术（1 s，4.0）；炎爆术（6 s）→ `Mocap_OrbCast`（timeScale 0.7014）；冰霜新星 → `Mocap_Explosion`（2.083 s）。读条动作按模组 `projectileCues.releaseAt` 对齐出手：`timeScale = releaseAt / 读条秒数`，动作时长 = 读条 + 0.55 s 收势（3.55 / 1.55 / 6.55 s，与旧模型一致）；出手时才生成弹道，伤害/追踪/命中时刻仍由 `combat.js` 决定。其余瞬发/引导技能保留原映射与原特效/判定，新模型暂无同名片段时不再有专属动作（角色回到待机；寒冰屏障停在进入时的姿势，状态名仍为 `IceBlock`）。
@@ -12,6 +12,7 @@ DawnRing / Daybreak Duel 的在线版本。根目录的 `index.html` 是在线�
 - **夜帷刺客 Nightglass-Flow（06）**：新刺客 GLB 8,590,000 字节 / 21 段动作，SHA-256 `015A9BF3D33D32D393CA3E98AB3196188C2B81ABF2A733827F9C693D80A3F6E3`；新增 `Alt_Walk`（1.333 s）并接入非潜行行走，`Walk` 同步为 1.333 s，`Idle` 改用 `Alt_Idle` 数据，`StealthIdle` / `StealthWalk` 更新；`Vanish` 的 30-sprite `NightglassSmoke` 消失烟雾保留，战斗判定与时长不变。
 - **开场选人画面**：三名英雄并立间距由 1.0 拉开到 1.55（中位到两侧各 1.55，两侧相距 3.1），避免 Aether 长袍与背挂法杖相叠。
 - **手机大厅排版修复**：手机上的“城镇配乐”开关原来继承了已删除主题面板的绝对定位，横屏时压在第三张职业卡上；现改为固定在右上角的紧凑胶囊（不再遮挡/占用职业选择区）。手机端取消 `zoom:.82`，矮屏隐藏副标题并收紧标题与卡片间距，三张职业卡一屏完整显示（已验证 844×390、667×375、568×320、390×844、360×640，无需向下滑动）；职业卡放宽到 340 宽避免属性折行；点选职业后“选择角色”按钮在视口内。桌面端布局不变。
+- **网页/手机本地缓存（Cache Storage）**：加载页把 19 个分片（约 74MB）写入浏览器 Cache Storage（缓存名 `daybreak-game-chunks`，分片名带构建哈希，不会被旧版本串用；同时清理不在当前清单里的旧分片并请求 `navigator.storage.persist()`）——**首次访问后才需要下载，之后再次打开直接从本地缓存拼装**；原先强制绕过缓存的 `cache:"no-store"` 已移除。如果使用无痕模式、清除了站点数据，或微信等内置浏览器主动清缓存/系统回收存储，仍会重新下载一次。
 - **验证**：`_aether_mage_probe.cjs`（14 段动作/骨架/背挂法杖/五段读条对齐/单手与双手手部聚气/新星/冰障/步态）、`champions-test.cjs`、`polymorph-test.cjs`、`mage-talents-test.cjs`、`random-foe-test.cjs`、`theme-test.cjs`（大厅三人三角面预算按新法师 205,184 面上调到 500,000，实测 451,927）与大厅间距探针均通过。
 
 ## 上一版（2026-12-30 · 夜帷刺客 v5.2 + 姿态 / 潜行完整版）
