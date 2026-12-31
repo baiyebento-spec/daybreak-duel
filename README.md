@@ -1,10 +1,18 @@
 # daybreak-duel
 
-DawnRing / Daybreak Duel 的在线版本。根目录的 `index.html` 是在线入口：它按 `game/manifest.json` 把 `game/chunks/*.bin` 拼装成完整的单文件游戏（74,179,651 字节，SHA-256 `2A1D54DFE4977BFB538158E7E79BFBE2B48E428A83CEAEAAAC039E8A2283B544`）后交给全屏 iframe 运行；`mocap/` 下是两套动作备份的离线预览页（单文件，可直接另存后离线打开）；`mage/` 是三曜法师的在线 3D 预览。
+DawnRing / Daybreak Duel 的在线版本。根目录的 `index.html` 是在线入口：它按 `game/manifest.json` 把 `game/chunks/*.bin` 拼装成完整的单文件游戏（74,181,922 字节，SHA-256 `8EFF765D7E3BCFBC4991261B8121A5533FE32B611D628BA5B5A792A86E5B5358`）后交给全屏 iframe 运行；`mocap/` 下是两套动作备份的离线预览页（单文件，可直接另存后离线打开）；`mage/` 是三曜法师的在线 3D 预览。
 
-## 最新游戏更新（2026-12-31 · 三曜法师 Aether 动捕施法版 + 夜帷刺客 Nightglass-Flow）
+## 最新游戏更新（2026-12-31 · 夜帷刺客双持自动普攻与暴击继承）
 
-在线版已更新为最新构建（单文件游戏本体 **74,179,651 字节**，SHA-256 `2A1D54DFE4977BFB538158E7E79BFBE2B48E428A83CEAEAAAC039E8A2283B544`）。由于 GitHub REST API 对超大单文件 blob 的单次上传有限制，在线版把单文件构建按 **4MB × 19 片**存于 `game/chunks/`（`daybreak-2a1d54df-00.bin` … `-18.bin`），根目录 `index.html` 是约 7KB 的加载页：按 `game/manifest.json` 顺序取回分片、校验字节数后拼成 Blob 交给全屏 iframe 运行，访问地址与玩法不变。工作区 `DawnRing-Dev/Daybreak.html` 仍是完整的单文件构建。本版内容：
+在线版已更新为最新构建（单文件游戏本体 **74,181,922 字节**，SHA-256 `8EFF765D7E3BCFBC4991261B8121A5533FE32B611D628BA5B5A792A86E5B5358`）。由于 GitHub REST API 对超大单文件 blob 的单次上传有限制，在线版把单文件构建按 **4MB × 19 片**存于 `game/chunks/`（`daybreak-8eff765d-00.bin` … `-18.bin`），根目录 `index.html` 是约 7KB 的加载页：按 `game/manifest.json` 顺序取回分片、校验字节数后拼成 Blob 交给全屏 iframe 运行，访问地址与玩法不变。工作区 `DawnRing-Dev/Daybreak.html` 仍是完整的单文件构建。本版内容：
+
+- **普通攻击改版**：双持匕首——进入战斗锁定敌人即开启独立自动普攻，无需先用技能或按键；每 **1.5 秒**触发一次，范围 **8 码**，造成目标最大生命 **2.5%** 的伤害，不占公共冷却、不产生连击点。出手动作左右手交替向前直刺：右手 `Stab`（0.767 s，命中帧 0.24 s），左手 `Stab_L`（运行时由 `Stab` 交换 `.R/.L` 骨骼并镜像旋转/位移生成，不写入 GLB）；`stage.js` 以 `slashTime` 上升沿在没有当前 `act` 时交替播放。潜行、被控、目标潜行/冰障、8 码外或隔柱时暂停；手动按 1 或潜行起手会重置 1.5 秒计时。
+- **暴击继承**：双持自动普攻与所有伤害性刺客技能（`a0` 普攻、`a1` 挥砍、`a2` 剔骨、`a11` 毁伤）以及毒药伤害 `a9` 共用刺客本体暴击属性：**基础暴击率 30% +「锐利」每点 +5 个百分点，暴击伤害 200%（×2）**。毒药伤害现在也可以暴击：未暴击为基础 5%，暴击为 10%；毁伤附带的必定毒发同样参与暴击，配合 6 秒「毒伤易伤」（毒伤 +30%）时先算暴击再乘易伤（5% → 10% → 13%）。闪避、冰障/免疫、护盾等原有判定不变。
+- **验证**：`assassin-rules-test.cjs` 300 项（含新增 8 项暴击继承/毒药暴击断言）、`assassin-mutilate-test.cjs` 48 项、`test.cjs` 2000 项全部通过；自动普攻浏览器探针（锁定即触发、1.5 秒间隔、每次 2.5%、8 码边界、潜行暂停、`Stab → Stab_L → Stab…` 交替、全程不触发技能动作）、`assassin-test.cjs` 与 `random-foe-test.cjs` 均通过。
+
+## 上一版（2026-12-31 · 三曜法师 Aether 动捕施法版 + 夜帷刺客 Nightglass-Flow）
+
+该版在线构建（单文件游戏本体 **74,179,651 字节**，SHA-256 `2A1D54DFE4977BFB538158E7E79BFBE2B48E428A83CEAEAAAC039E8A2283B544`）。由于 GitHub REST API 对超大单文件 blob 的单次上传有限制，在线版把单文件构建按 **4MB × 19 片**存于 `game/chunks/`（`daybreak-2a1d54df-00.bin` … `-18.bin`），根目录 `index.html` 是约 7KB 的加载页：按 `game/manifest.json` 顺序取回分片、校验字节数后拼成 Blob 交给全屏 iframe 运行，访问地址与玩法不变。工作区 `DawnRing-Dev/Daybreak.html` 仍是完整的单文件构建。本版内容：
 
 - **三曜法师 Aether（Aether-Mage-Mocap，Rokoko 动捕施法版）**：新外观模型 20,760,068 字节 / 205,184 三角面 / 25 骨 / 14 段动作 / 11 种材质 / 4 张内嵌贴图，SHA-256 `8A1BAEF459346F1912952F73C2D4BE983B2C7D70442D3ADD1532EA7ECB41038B`。法杖 `AstralStaff` 改为悬浮在背后 `BackSocket` 下，角色空手施法；基础动作为 `Alt_Idle` / `Alt_Walk` / `Alt_Jog`、受击后仰与 `Mocap_Death`。
 - **动作映射**：需要读条的技能统一改用 `Mocap_BoltCast` —— 寒冰箭（3 s，timeScale 1.333）、火球术（3 s，1.333）、次级冰箭术（1 s，4.0）、变羊术（1 s，4.0）；炎爆术（6 s）→ `Mocap_OrbCast`（timeScale 0.7014）；冰霜新星 → `Mocap_Explosion`（2.083 s）。读条动作按模组 `projectileCues.releaseAt` 对齐出手：`timeScale = releaseAt / 读条秒数`，动作时长 = 读条 + 0.55 s 收势（3.55 / 1.55 / 6.55 s，与旧模型一致）；出手时才生成弹道，伤害/追踪/命中时刻仍由 `combat.js` 决定。其余瞬发/引导技能保留原映射与原特效/判定，新模型暂无同名片段时不再有专属动作（角色回到待机；寒冰屏障停在进入时的姿势，状态名仍为 `IceBlock`）。
@@ -15,7 +23,7 @@ DawnRing / Daybreak Duel 的在线版本。根目录的 `index.html` 是在线�
 - **网页/手机本地缓存（Cache Storage）**：加载页把 19 个分片（约 74MB）写入浏览器 Cache Storage（缓存名 `daybreak-game-chunks`，分片名带构建哈希，不会被旧版本串用；同时清理不在当前清单里的旧分片并请求 `navigator.storage.persist()`）——**首次访问后才需要下载，之后再次打开直接从本地缓存拼装**；原先强制绕过缓存的 `cache:"no-store"` 已移除。如果使用无痕模式、清除了站点数据，或微信等内置浏览器主动清缓存/系统回收存储，仍会重新下载一次。
 - **验证**：`_aether_mage_probe.cjs`（14 段动作/骨架/背挂法杖/五段读条对齐/单手与双手手部聚气/新星/冰障/步态）、`champions-test.cjs`、`polymorph-test.cjs`、`mage-talents-test.cjs`、`random-foe-test.cjs`、`theme-test.cjs`（大厅三人三角面预算按新法师 205,184 面上调到 500,000，实测 451,927）与大厅间距探针均通过。
 
-## 上一版（2026-12-30 · 夜帷刺客 v5.2 + 姿态 / 潜行完整版）
+## 更早版本（2026-12-30 · 夜帷刺客 v5.2 + 姿态 / 潜行完整版）
 
 根目录 `index.html` 已更新为完整合并构建（47,555,452 字节，2026-12-30 20:54 构建，SHA-256 `A653374F533D99A6C4D47184424525A68EFDB8B567DAE01CD807AA8CDF303D59`）：夜帷刺客的 7 段 Alt / Dw 动作、攻击特效、音效与毁伤技能已从暗甲备份包抽出并接入游戏，同时单独存放在本仓库的 `Assassin_Skill_Mocap/`（仅这 7 段的皮甲 / 暗甲 GLB、`clips.json`、审核帧与 README）。
 
@@ -61,5 +69,5 @@ git push origin main
 ### 更新在线游戏
 
 1. 在工作区 `DawnRing-Dev/` 运行 `node build.cjs` 生成 `Daybreak.html`（完整单文件），并跑相应回归。
-2. 将 `Daybreak.html` 切成 4MB 分片写入 `game/chunks/`（文件名带构建 SHA-256 前 8 位，例如 `daybreak-2a1d54df-00.bin`），同时更新 `game/manifest.json` 与根 `index.html` 加载页里的清单（分片名与字节数）。
+2. 将 `Daybreak.html` 切成 4MB 分片写入 `game/chunks/`（文件名带构建 SHA-256 前 8 位，例如 `daybreak-8eff765d-00.bin`），同时更新 `game/manifest.json` 与根 `index.html` 加载页里的清单（分片名与字节数）。
 3. 通过 GitHub Git Data API 逐片创建 blob（base64，每片请求约 5.3MB，避开大请求被拒），再用 `base_tree` 保留 `mage/`、`mocap/` 等已有内容，创建 tree/commit 并把 `main` 快进到新 commit；等待 Pages 构建完成后，用整页 SHA-256 与逐片字节校验确认线上内容与本地构建一致。

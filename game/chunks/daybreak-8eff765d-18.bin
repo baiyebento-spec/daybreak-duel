@@ -6548,7 +6548,7 @@ const book = {
   ],
   // 夜帷刺客 · Nightglass：双匕首、能量与连击点；含新技能「毁伤」（a11）。
   a: [
-    ["普通攻击", 0, 2, "8 码近战 · 5% 伤害 · 可暴击（30% / 200%）· 不产生连击点", 8],
+    ["普通攻击", 0, 1.5, "8 码近战 · 2.5% 伤害 · 可暴击（30% / 200%）· 不产生连击点 · 锁定后每 1.5 秒自动左右手交替刺击", 8],
     ["挥砍", 0, 0, "8 码近战 · 5% 伤害 · 消耗 30 能量 · 获得 1 个连击点", 8],
     ["剔骨", 0, 0, "终结技 · 消耗全部连击点 · 每点造成 5% 伤害（最多 25%）· 消耗 20 能量", 8],
     ["潜行", 0, 6, "仅脱战时可用 · 6 秒冷却 · 进入潜行，敌人不可见（只有自己能看见）；攻击或受到伤害会显形；10 码内的刺客对手可以察觉", 0],
@@ -6959,7 +6959,8 @@ function assassinCheapShotStun(a) {
 // 夜帷刺客动作的时长与命中帧（秒）。a1/a2 使用 Alt_AttackStance / Alt_Slash_A，
 // a11 使用 Dw_Light_03，均来自 Assassin_Skill_Mocap；其余保持原生 Nightglass 动作。
 const ASSASSIN_ACTIONS = {
-  a0: { duration: 2 / 3, at: 0.19 },
+  // 普通攻击：右手用 Stab 向前直刺（0.767 秒，命中帧 0.24 秒），左手由 Stab 镜像的 Stab_L 交替。
+  a0: { duration: 0.7666666667, at: 0.24 },
   a1: { duration: 1.5333333333, at: 0.56 },
   a2: { duration: 1.4, at: 0.74 },
   a4: { duration: 0.9, at: 0.24 },
@@ -7667,13 +7668,13 @@ class Match {
       return "";
     }
     const fromStealth = !!a.stealthed;
-    // 任何进攻技能都会开启刺客的自动普通攻击；首次开启或手动普攻时，
-    // 从此刻重新计时 2 秒，避免手动普攻与自动普攻在同一刻重复命中。
-    // 潜行期间积累的普攻计时不带出潜行，起手后重新等待 2 秒。
+    // 任何进攻技能都会开启刺客的自动普通攻击；首次开启、手动普攻或潜行起手时，
+    // 从此刻重新计时 1.5 秒，避免手动普攻与自动普攻在同一刻重复命中。
+    // 潜行期间积累的普攻计时不带出潜行，起手后重新等待 1.5 秒。
     if (!a.auto) {
       a.auto = true;
-      a.swing = 2;
-    } else if (i === 0 || fromStealth) a.swing = 2;
+      a.swing = 1.5;
+    } else if (i === 0 || fromStealth) a.swing = 1.5;
     a.energy = Math.max(0, (a.energy || 0) - assassinCost(a, i));
     a.gcd = 1;
     a.cd[i] = this.cooldownFor(a, i);
@@ -8463,12 +8464,13 @@ class Match {
         ? 0.2 + 0.1 * (caster.talents[10] || 0)
         : 0.2;
     // 刺客第三列「锐利」：每点使暴击率 +5 个百分点（基础 30%）。
+    // 刺客所有造成伤害的技能共用这套暴击属性、暴击伤害 200%：包括普攻 a0（含双持自动普攻）、
+    // 挥砍 a1、剔骨 a2、毁伤 a11 与速效毒药伤害 a9（毒药同样掷暴击，暴击后 ×2）。
     const assassinCritChance =
       0.3 + 0.05 * ((a.talents && a.talents[6]) || 0);
     let crit = reflectedHit
         ? !!projectile.crit
         : id !== "m10" &&
-          id !== "a9" &&
           !lance &&
           (frozen ||
             combo ||
@@ -8479,7 +8481,7 @@ class Match {
         : assassin
           ? b.max *
             (id === "a0"
-              ? 0.05
+              ? 0.025
               : id === "a1"
                 ? 0.05 * (1 + 0.1 * (a.talents[4] || 0))
                 : id === "a2"
@@ -10065,8 +10067,8 @@ class Match {
       this.hit(w, target, "wa");
       if (this.end) return;
     }
-    // 夜帷刺客的普通攻击是独立的 2 秒近战时钟：任何进攻技能都会开启它，
-    // 随后即使不再按键也会自动挥击；潜行、被控、目标不可见/冰障或离开 8 码时暂停。
+    // 夜帷刺客的普通攻击是独立的 1.5 秒近战时钟：锁定敌人（AI 为进入战斗）后自动触发，
+    // 无需先使用技能；之后每 1.5 秒自动刺击一次。潜行、被控、目标不可见/冰障或离开 8 码时暂停。
     // 与战士普攻一样，它不占公共冷却，也不消耗能量或产生连击点。
     for (const a of [p, e]) {
       if (a.c !== "a") continue;
@@ -10089,8 +10091,8 @@ class Match {
         continue;
       // 自动普攻不要求玩家手动面向；潜行中不会触发，避免意外显形。
       a.yaw = aim(a, target);
-      a.swing = 2;
-      a.cd[0] = 2;
+      a.swing = 1.5;
+      a.cd[0] = 1.5;
       a.slashTime = ASSASSIN_ACTIONS.a0.duration;
       const landed = this.hit(a, target, "a0");
       if (this.end) return;
@@ -13713,6 +13715,35 @@ const NIGHTGLASS_LOCO = [
   "Alt_Jog",
   "Alt_Sprint",
 ];
+// 夜帷刺客普通攻击左右手交替：把一段单手持刀动作沿 YZ 平面镜像成另一只手的版本。
+// 交换 .R/.L 骨骼轨道并镜像旋转（x, -y, -z, w）与位移（-x）；命名沿用 GLTFLoader 清洗后的
+// 骨骼名（HandR/HandL、DaggerR/DaggerL…，不带点）。Stab（右手前刺）→ Stab_L（左手前刺）。
+function mirrorNightglassClip(clip, name) {
+  const swapSide = (node) =>
+    node.endsWith("R")
+      ? node.slice(0, -1) + "L"
+      : node.endsWith("L")
+        ? node.slice(0, -1) + "R"
+        : node;
+  const tracks = clip.tracks.map((track) => {
+    const dot = track.name.lastIndexOf("."),
+      node = track.name.slice(0, dot),
+      prop = track.name.slice(dot + 1);
+    const copy = track.clone();
+    copy.name = swapSide(node) + "." + prop;
+    const v = copy.values;
+    if (prop === "quaternion") {
+      for (let i = 0; i < v.length; i += 4) {
+        v[i + 1] = -v[i + 1];
+        v[i + 2] = -v[i + 2];
+      }
+    } else if (prop === "position") {
+      for (let i = 0; i < v.length; i += 3) v[i] = -v[i];
+    }
+    return copy;
+  });
+  return new T.AnimationClip(name, clip.duration, tracks);
+}
 function startNightglassSkill(ms, clip, ng, act) {
   const action = ms.actions.get(clip);
   if (!action) return;
@@ -13832,9 +13863,12 @@ function syncNightglass(ms, a, t, dead, dt, champion, locked = false) {
     const clip = NIGHTGLASS_CLIP[a.act.id];
     if (clip) startNightglassSkill(ms, clip, ng, a.act);
   } else if (!a.act) ng.actRef = null;
-  // 自动普通攻击只用 slashTime 计时、不建立 act；没有技能动作时播原生 Attack。
+  // 自动普通攻击只用 slashTime 计时、不建立 act；没有技能动作时按左右手交替播
+  // 向前直刺的 Stab（右手）/ Stab_L（左手镜像）。
   if (a.slashTime > ng.lastSlash + 0.06 && !a.act) {
-    startNightglassSkill(ms, "Attack", ng, null);
+    const strike = ng.autoLeft && ms.actions.get("Stab_L") ? "Stab_L" : "Stab";
+    ng.autoLeft = strike !== "Stab_L";
+    startNightglassSkill(ms, strike, ng, null);
   }
   ng.lastSlash = a.slashTime;
   const s = ng.skill;
@@ -14208,6 +14242,14 @@ function avatar(key) {
       actions = new Map();
     for (const clip of loaded.clips || [])
       actions.set(clip.name, mixer.clipAction(clip));
+    // 夜帷刺客：Stab 是右手向前直刺；镜像出左手版本 Stab_L，供普通攻击左右交替使用。
+    if (actions.has("Stab") && !actions.has("Stab_L")) {
+      const stabLeft = mirrorNightglassClip(
+        actions.get("Stab").getClip(),
+        "Stab_L",
+      );
+      actions.set("Stab_L", mixer.clipAction(stabLeft));
+    }
     const staffBone = scene.getObjectByName("Weapon"),
       handL = scene.getObjectByName("HandL") || scene.getObjectByName("Hand_L"),
       handR = scene.getObjectByName("HandR") || scene.getObjectByName("Hand_R"),
@@ -14543,6 +14585,7 @@ function avatar(key) {
         locoPhase: 0,
         actRef: null,
         lastSlash: 0,
+        autoLeft: false,
         lastHit: 0,
         flinch: 0,
         dead: false,
@@ -14832,6 +14875,7 @@ function avatar(key) {
       ng.locoFade = 0;
       ng.actRef = null;
       ng.lastSlash = 0;
+      ng.autoLeft = false;
       ng.lastHit = 0;
       ng.flinch = 0;
       ng.dead = false;
@@ -18385,9 +18429,9 @@ function start(c, build = defaultBuild, foeClass = null) {
   prepareArenaActors(g);
   // 敌人每场随机选择一条天赋列并点满，再用剩余 2 点随机补其他列。
   g.e.talents = randomEnemyTalents(g.e.c);
-  // 进入战斗即自动锁定敌人，无需再手动锁定；战士同时开启普通攻击。
+  // 进入战斗即自动锁定敌人，无需再手动锁定；战士与刺客同时开启普通攻击。
   g.lock = true;
-  if (c === "w") g.p.auto = true;
+  if (c === "w" || c === "a") g.p.auto = true;
   g.startDelay = 3;
   g.startDelayEnabled = true;
   // 旧调用/默认构筑可能只有 5 或 8 槽，补齐到职业槽数（法师 12 槽 / 战士与刺客 9 槽）。
@@ -19295,7 +19339,7 @@ canvas.onpointerup = (e) => {
       )
   ) {
     g.lock = true;
-    if (g.p.c === "w") g.p.auto = true;
+    if (g.p.c === "w" || g.p.c === "a") g.p.auto = true;
     if (!g.p.stun && !g.p.fear) g.p.yaw = aim(g.p, g.e);
     flash(g.p.auto ? "已开启普通攻击" : "目标已锁定");
     layer(1100, 780, 0.13, 0.05);
