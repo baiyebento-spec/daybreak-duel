@@ -1,0 +1,2 @@
+# Game chunks are raw binary payloads; never normalize their line endings.
+*.bin binary
