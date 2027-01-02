@@ -1,4 +1,47 @@
-morPct = 0;
+��：按距离飞行（26 码/秒），命中那一刻才结算伤害与破冰。
+      // 5 倍资格在出手瞬间按冻结 / 连击窗口锁定，飞行途中不会改判。
+      const distance = dist(a, b),
+        flight = lanceFlight(distance);
+      this.bolts.push({
+        x: a.x,
+        z: a.z,
+        a,
+        b,
+        id,
+        age: 0,
+        flight,
+        speed: Math.max(9, distance / flight),
+        born: this.time,
+        trail: [],
+        empowered: frozen || window,
+        iceCombo: window,
+      });
+      this.emit("fly", a, b, id);
+      return;
+    }
+    if (id === "w11") {
+      // 破胆怒吼：命中时刻（0.62 秒）判定以自身为中心的 10 码范围；寒冰屏障/变羊见 applyFear。
+      if (!b || b.hp <= 0) return;
+      if (dist(a, b) > FEAR_RADIUS + 1e-8) {
+        this.emit("miss", a, b, id);
+        return;
+      }
+      // 怒吼本身是战斗中的进攻动作，命中帧刷新施法战士的战斗计时（6 秒）；
+      // 否则恐惧持续 6 秒后战士会刚好脱战，无法在剩余 1 秒时接“拦截”。
+      a.battle = 6;
+      this.applyFear(a, b, id, FEAR_SECONDS);
+      return;
+    }
+    if (id === "w7") {
+      a.bladestorm = 3;
+      a.bladestormTick = 1;
+      a.battle = 8;
+      // 剑刃风暴期间免疫定身和减速：起手立即解除已有控制。
+      a.root = 0;
+      a.slow = 0;
+      a.slowRate = 0;
+      a.frostArmor = 0;
+      a.frostArmorPct = 0;
       return;
     }
     if (id === "w9") {
@@ -9353,6 +9396,199 @@ function createBard(ctx, clips = {}) {
     },
   };
 }
+
+</script><script>
+// Mobile fullscreen: hide the browser's address/search bar while playing.
+// The browser only grants fullscreen from a user gesture, so the first tap enters it and
+// an explicit in-game button recovers if the user or the OS leaves fullscreen later.
+(() => {
+  "use strict";
+  const root = document.documentElement,
+    mobileQuery = matchMedia("(hover: none) and (pointer: coarse)"),
+    standaloneQuery = matchMedia("(display-mode: standalone)"),
+    displayFullscreenQuery = matchMedia("(display-mode: fullscreen)");
+  const activeElement = () =>
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.mozFullScreenElement ||
+    document.msFullscreenElement ||
+    null;
+  const isMobile = () => mobileQuery.matches;
+  const isStandalone = () => {
+    if (
+      navigator.standalone ||
+      standaloneQuery.matches ||
+      displayFullscreenQuery.matches
+    )
+      return true;
+    // The online version runs the game in a same-origin Blob iframe. A game launched
+    // from an iPhone home-screen icon is standalone even if its iframe's own media
+    // query does not report it; check the host document when same-origin access allows.
+    try {
+      if (
+        window.parent !== window &&
+        (window.parent.navigator.standalone ||
+          window.parent.matchMedia("(display-mode: standalone)").matches ||
+          window.parent.matchMedia("(display-mode: fullscreen)").matches)
+      )
+        return true;
+    } catch {}
+    return false;
+  };
+  const isSupported = () =>
+    !!(
+      root.requestFullscreen ||
+      root.webkitRequestFullscreen ||
+      root.mozRequestFullScreen ||
+      root.msRequestFullscreen
+    );
+  const isActive = () => !!activeElement() || isStandalone();
+  let pending = null;
+  let tipTimer = 0;
+
+  function sync() {
+    root.classList.toggle("fullscreen-supported", isSupported());
+    root.classList.toggle("app-standalone", isStandalone());
+    root.classList.toggle("is-fullscreen", !!activeElement());
+    if (button) {
+      const supported = isSupported();
+      button.textContent = supported ? "全屏" : "全屏提示";
+      button.setAttribute(
+        "aria-label",
+        supported ? "进入全屏游玩" : "查看手机全屏游玩方法",
+      );
+    }
+  }
+
+  function showInstallTip() {
+    let tip = document.getElementById("mobileInstallTip");
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.id = "mobileInstallTip";
+      tip.setAttribute("role", "status");
+      tip.textContent =
+        "iPhone / iPad 请在浏览器点“分享” → “添加到主屏幕”，之后从主屏幕图标打开即可全屏游玩。";
+      document.body.appendChild(tip);
+    }
+    tip.hidden = false;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => {
+      tip.hidden = true;
+    }, 9000);
+  }
+
+  // Ask for landscape only after fullscreen succeeds. Orientation lock is optional and
+  // unavailable in some mobile browsers, so a rejection must never affect gameplay.
+  function lockLandscape() {
+    try {
+      const lock = screen.orientation?.lock;
+      if (lock)
+        Promise.resolve(lock.call(screen.orientation, "landscape")).catch(
+          () => {},
+        );
+    } catch {}
+  }
+
+  function request() {
+    if (!isMobile() || isStandalone() || activeElement())
+      return Promise.resolve(false);
+    if (pending) return pending;
+    let attempt;
+    try {
+      if (root.requestFullscreen)
+        attempt = root.requestFullscreen({ navigationUI: "hide" });
+      else if (root.webkitRequestFullscreen)
+        attempt = root.webkitRequestFullscreen();
+      else if (root.mozRequestFullScreen)
+        attempt = root.mozRequestFullScreen();
+      else if (root.msRequestFullscreen)
+        attempt = root.msRequestFullscreen();
+      else return Promise.resolve(false);
+    } catch {
+      return Promise.resolve(false);
+    }
+    pending = Promise.resolve(attempt)
+      .then(() => {
+        pending = null;
+        sync();
+        lockLandscape();
+        return true;
+      })
+      .catch(() => {
+        pending = null;
+        sync();
+        return false;
+      });
+    return pending;
+  }
+
+  function exit() {
+    const fn =
+      document.exitFullscreen ||
+      document.webkitExitFullscreen ||
+      document.mozCancelFullScreen ||
+      document.msExitFullscreen;
+    if (!activeElement() || !fn) return Promise.resolve(false);
+    try {
+      return Promise.resolve(fn.call(document))
+        .then(() => true)
+        .catch(() => false);
+    } catch {
+      return Promise.resolve(false);
+    }
+  }
+
+  function toggle() {
+    return activeElement() ? exit() : request();
+  }
+
+  for (const name of [
+    "fullscreenchange",
+    "webkitfullscreenchange",
+    "mozfullscreenchange",
+    "MSFullscreenChange",
+  ])
+    document.addEventListener(name, () => {
+      sync();
+      // Let stage.js read the new visualViewport size after leaving/entering fullscreen.
+      requestAnimationFrame(() =>
+        window.dispatchEvent(new Event("resize")),
+      );
+    });
+
+  const button = document.getElementById("mobileFullscreen");
+  sync();
+  if (button) {
+    button.addEventListener("click", () => {
+      if (!isSupported()) showInstallTip();
+      else request();
+    });
+  }
+
+  // The first tap anywhere on the mobile page (selecting a class, etc.) is a trusted
+  // gesture, so enter fullscreen before the user reaches the battle screen. Browsers
+  // without Element Fullscreen (notably iPhone Safari) simply keep their normal UI;
+  // adding the site to the home screen launches the game standalone instead.
+  if (isSupported() && isMobile() && !isStandalone())
+    document.addEventListener(
+      "click",
+      () => {
+        request();
+      },
+      { capture: true, once: true, passive: true },
+    );
+
+  window.DaybreakFullscreen = Object.freeze({
+    request,
+    exit,
+    toggle,
+    isActive,
+    isMobile,
+    isStandalone,
+    isSupported,
+    sync,
+  });
+})();
 
 </script><script>
 let audio,
